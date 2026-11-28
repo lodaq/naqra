@@ -119,7 +119,9 @@ export default function App() {
     return () => nav.removeEventListener("wheel", scrollTabs)
   }, [])
   const [location, storeLocation] = useStoredValue("popupLocation", DEFAULT_LOCATION, true)
+  const [openedLists, setOpenedLists] = useState(() => new Set<TabId>([location.tab]))
   const setLocation = useCallback((next: typeof DEFAULT_LOCATION) => {
+    if (next.tab === "Links" || next.tab === "Saved") setOpenedLists(current => current.has(next.tab) ? current : new Set(current).add(next.tab))
     void storeLocation(next).catch(() => toast({ title: "Could not save popup location", variant: "destructive" }))
   }, [storeLocation])
   const { tab, detail, settings } = location
@@ -295,8 +297,8 @@ export default function App() {
         {selected && !settings ? <div className="zed-stack zed-root"><p className="zed-helper">{selected.description}</p>{content}</div> : content}
         <div hidden={settings || tab !== "Extensions"}><ExtensionsTab /></div>
         <div hidden={settings || tab !== "YouTube"}><YoutubeTab /></div>
-        <div hidden={settings || tab !== "Links"}><LinksTab /></div>
-        <SavedTab visible={!settings && tab === "Saved"} />
+        {openedLists.has("Links") && <div hidden={settings || tab !== "Links"}><LinksTab /></div>}
+        {openedLists.has("Saved") && <SavedTab visible={!settings && tab === "Saved"} />}
       </div>
       <Toaster />
     </main>

@@ -212,8 +212,12 @@ async function run() {
       }));
       const savedCollections = Array.from({ length: 20 }, (_, index) => "Collection " + index);
       await chrome.storage.local.set({savedItems, savedCollections, hintMode:"shortcut"});
-      for (let attempt = 0; attempt < 60 && !document.querySelector(".zed-saved-row"); attempt++) await nextFrame();
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "f", code: "KeyF", cancelable: true }));
+      const firstOpenStart = performance.now();
       document.querySelector(".zed-tab[title^='Library']").click();
+      const firstRowCommitMs = performance.now() - firstOpenStart;
+      for (let attempt = 0; attempt < 60 && !document.querySelector(".zed-saved-row")?.getClientRects().length; attempt++) await nextFrame();
+      const firstOpenMs = performance.now() - firstOpenStart;
       for (let attempt = 0; attempt < 60 && ![...document.querySelectorAll(".zed-saved .zed-btn")].some(button => button.textContent.startsWith("Show more")); attempt++) await nextFrame();
       [...document.querySelectorAll(".zed-saved .zed-btn")].find(button => button.textContent.startsWith("Show more")).click();
       for (let attempt = 0; attempt < 60 && document.querySelectorAll(".zed-saved-row").length !== savedItems.length; attempt++) await nextFrame();
@@ -247,11 +251,42 @@ async function run() {
       const savedScrollTop = boot.scrollPositions?.[[tab, String(detail), settings].join("-")];
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", cancelable: true }));
       await chrome.storage.local.remove(["savedItems", "savedCollections"]);
-      return {rows: visibleRows, closedMenus, menuChoices, startsBelow, hintScrolled, scrollTop, savedScrollTop};
+      return {rows: visibleRows, closedMenus, menuChoices, startsBelow, hintScrolled, scrollTop, savedScrollTop, firstOpenMs:+firstOpenMs.toFixed(2), firstRowCommitMs:+firstRowCommitMs.toFixed(2)};
     }`);
     record("Library has one ready list and builds collection choices only on demand", library.rows === 120 && library.closedMenus === 0 && library.menuChoices === 22, JSON.stringify(library));
+    console.log("FIRST OPEN BENCHMARK (Library, 120 saved items, shortcut hints visible):", JSON.stringify({clickToRowCommitMs:library.firstRowCommitMs, clickToVisibleFrameMs:library.firstOpenMs}));
     record("Library shortcut hints follow controls below the fold", library.startsBelow && library.hintScrolled, JSON.stringify(library));
     record("Library scroll position is persisted when the popup closes", library.scrollTop > 0 && library.scrollTop === library.savedScrollTop, JSON.stringify(library));
+
+    const tabOpenBench = await popupEvaluate(`async () => {
+      const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await chrome.storage.local.set({ hintMode: "off", savedLinks: Array.from({length: 120}, (_, i) => ({url: "https://bench.example/"+i, href: "https://bench.example/"+i, title: "Item "+i})) });
+      await frame();
+      const samples = { off: { Library: [], "Read later": [] }, always: { Library: [], "Read later": [] } };
+      let readLaterFirstOpenMs;
+      for (const mode of ["off", "always"]) {
+        await chrome.storage.local.set({ hintMode: mode }); await frame();
+        if (mode === "off") {
+          await chrome.storage.local.set({ hintMode: "shortcut" }); await frame();
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "f", code: "KeyF", cancelable: true }));
+          const start = performance.now(); document.querySelector("[title^='Read later']")?.click();
+          const commitMs = performance.now() - start;
+          for (let attempt = 0; attempt < 60 && !document.querySelector(".zed-read-later .zed-row")?.getClientRects().length; attempt++) await frame();
+          readLaterFirstOpenMs = { clickToRowCommitMs: +commitMs.toFixed(2), clickToVisibleFrameMs: +(performance.now() - start).toFixed(2) };
+          await chrome.storage.local.set({ hintMode: mode }); await frame();
+        }
+        for (let i = 0; i < 12; i++) for (const [name, selector] of [["Library", "[title^='Library']"], ["Read later", "[title^='Read later']"]]) {
+          const start = performance.now(); document.querySelector(selector)?.click(); await frame();
+          if (i >= 2) samples[mode][name].push(performance.now() - start);
+        }
+      }
+      const stats = Object.fromEntries(Object.entries(samples).map(([mode, tabs]) => [mode, Object.fromEntries(Object.entries(tabs).map(([name, values]) => { values.sort((a,b)=>a-b); return [name, {medianMs:+values[4].toFixed(2), p95Ms:+values[9].toFixed(2)}] }))]));
+      await chrome.storage.local.set({ hintMode: "shortcut" });
+      await chrome.storage.local.remove("savedLinks");
+      return { firstOpenMs: readLaterFirstOpenMs, warm: stats };
+    }`);
+    console.log("FIRST OPEN BENCHMARK (Read Later, 120 links, shortcut hints visible):", JSON.stringify(tabOpenBench.firstOpenMs));
+    console.log("WARM TAB OPEN BENCHMARK (120 saved rows and links; 10 samples per tab/mode; click to two frames):", JSON.stringify(tabOpenBench.warm));
 
     await popupEvaluate(`async () => {
       await chrome.storage.local.set({popupLocation:{tab:"Misc",detail:null,settings:false},keyboardShortcuts:{tab1:"A",tab6:"7",action2:"Cmd+K"},popupShortcutKeysV2:false});

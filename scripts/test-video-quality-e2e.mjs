@@ -75,8 +75,12 @@ async function setQuality(client, popupPageId, quality, fallback) {
     client,
     popupPageId,
     `async () => {
-      await chrome.storage.local.set({ videoQuality: ${JSON.stringify(quality)}, videoQualityFallback: ${JSON.stringify(fallback)} });
-      return await chrome.storage.local.get(["videoQuality", "videoQualityFallback"]);
+      await chrome.storage.local.set({
+        videoQuality: ${JSON.stringify(quality)},
+        videoQualityFallback: ${JSON.stringify(fallback)},
+        installedFeatures: ["quality", "playback"],
+      });
+      return await chrome.storage.local.get(["videoQuality", "videoQualityFallback", "installedFeatures"]);
     }`
   );
   return result;
@@ -133,6 +137,8 @@ async function main() {
     if (!extensionId) throw new Error(list);
     await client.callTool("navigate_page", { pageId: 1, url: `chrome-extension://${extensionId}/index.html` });
     await setQuality(client, 1, "hd1080", "lower");
+    // Dynamic content-script registration is synchronized by the service worker after storage changes.
+    await new Promise(resolve => setTimeout(resolve, 250));
     await evaluate(client, 1, `async () => { await chrome.storage.local.set({speed:'2'}); return true; }`);
     await client.callTool("new_page", { url: `${base}/hls` });
     const page = await findPageId(client, `${base}/hls`);

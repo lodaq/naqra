@@ -18,6 +18,7 @@ export function hintLabels(count: number): string[] {
 }
 
 const TARGET_SELECTOR = 'main button, main a[href], main input:not([type="hidden"]), main select, main textarea, main [role="switch"], main [role="checkbox"], main summary'
+const HINT_CONTROL_SELECTOR = 'button, a[href], input:not([type="hidden"]), select, textarea, [role="switch"], [role="checkbox"], summary'
 const VOID_ELEMENTS = new Set(["INPUT", "SELECT", "TEXTAREA"])
 const ANCHOR_ATTRIBUTE = "data-zed-hint-anchor"
 
@@ -183,8 +184,18 @@ export function showClickHints(persistent = false): () => void {
       // Structural changes and disabled flips matter; our own badges are ignored so renders never trigger themselves.
       observer = new MutationObserver(records => {
         if (disposed || frame !== undefined) return
-        const relevant = records.some(record => (record.type === "attributes" && !(record.target as Element).classList.contains("zed-hint")) ||
-          [...record.addedNodes, ...record.removedNodes].some(node => (node as Element).classList?.contains("zed-hint") !== true))
+        const containsTarget = (node: Node) => {
+          if (!(node instanceof Element)) return false
+          return node.matches(HINT_CONTROL_SELECTOR) || Boolean(node.querySelector(HINT_CONTROL_SELECTOR))
+        }
+        const relevant = records.some(record => {
+          if (record.type === "attributes") {
+            const target = record.target as Element
+            return !target.classList.contains("zed-hint") && containsTarget(target)
+          }
+          return [...record.addedNodes, ...record.removedNodes].some(node =>
+            !(node instanceof Element && node.classList.contains("zed-hint")) && containsTarget(node))
+        })
         if (!relevant) return
         frame = requestAnimationFrame(() => { frame = undefined; if (!disposed) render() })
       })

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react"
 import { DEFAULT_HINT_MODE, showClickHints } from "@/lib/clickHints"
 import { useStoredValue } from "@/lib/useStoredValue"
 
@@ -42,7 +42,7 @@ export default function HintsBridge({
     }
   }, [hintMode])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (hintMode === "always") return
     clearHints.current?.()
     clearHints.current = undefined

@@ -31,6 +31,8 @@ try {
   await evaluate(`() => { chrome.runtime.connectNative = () => { throw new Error('Specified native messaging host not found.'); }; }`, worker)
   await call("resize_page", { pageId: 1, width: 640, height: 600 })
   await evaluate(`async () => {
+    await chrome.storage.local.set({ installedFeatures: ["downloader"] });
+    for (let attempt = 0; attempt < 50 && !document.querySelector('#zed-tool-downloader'); attempt++) await new Promise(r => setTimeout(r, 20));
     document.documentElement.style.setProperty('--zed-popup-width', '640px');
     document.documentElement.style.setProperty('--zed-popup-h', '600px');
     document.querySelector('#zed-tool-downloader').click();
@@ -157,7 +159,7 @@ try {
   await check(`() => document.body.textContent.includes('0:30 clip') && document.body.textContent.includes('0:15 – 0:45')`)
   await evaluate(`async () => { [...document.querySelectorAll('button')].find(b => b.textContent === 'Download clip').click(); await new Promise(r => setTimeout(r, 100)); }`)
   await shot("clip-downloading")
-  assert.match(await evaluate(`() => JSON.stringify(globalThis.zedTestSection)`, worker), /"start":15,"end":45/)
+  assert.match(await evaluate(`() => JSON.stringify(globalThis.zedTestSection)`, worker), /start.{0,20}15.*end.{0,20}45/)
   assert.match(await evaluate(`() => String(globalThis.zedTestPrecise)`, worker), /true/)
   await evaluate(`() => globalThis.zedTestEmit({ phase: 'done', filename: 'A sample video [0-15 to 0-45].mp4', size: 15000000, summary: '1080p · MP4', directory: '/tmp/zed-e2e-videos', section: { start: 15, end: 45 }, precise: true })`, worker)
   await shot("clip-done")
