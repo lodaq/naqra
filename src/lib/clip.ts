@@ -16,19 +16,12 @@ export function formatTimeForFile(seconds: number): string {
 }
 
 export function parseTime(input: string): number | null {
-  const value = input.trim()
-  const parts = value.split(":")
-  if (parts.length === 2) {
-    const [mStr, sStr] = parts
-    if (!/^\d+$/.test(mStr) || !/^[0-5]\d$/.test(sStr)) return null
-    return Number(mStr) * 60 + Number(sStr)
-  }
-  if (parts.length === 3) {
-    const [hStr, mStr, sStr] = parts
-    if (!/^\d+$/.test(hStr) || !/^[0-5]\d$/.test(mStr) || !/^[0-5]\d$/.test(sStr)) return null
-    return Number(hStr) * 3600 + Number(mStr) * 60 + Number(sStr)
-  }
-  return null
+  const parts = input.trim().split(":")
+  if (parts.length < 2 || parts.length > 3 || !/^\d+$/.test(parts[0])) return null
+  const tail = parts.slice(1)
+  if (tail.some(part => !/^[0-5]\d$/.test(part))) return null
+  return Number(parts[0]) * (tail.length === 2 ? 3600 : 60) +
+    tail.reduce((seconds, part) => seconds * 60 + Number(part), 0)
 }
 
 export function clampClipRange(start: number, end: number, duration: number): { start: number; end: number } {

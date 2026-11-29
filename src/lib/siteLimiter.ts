@@ -7,7 +7,12 @@ export function siteHost(input: unknown): string {
   return url.hostname.toLowerCase().replace(/\.$/, "").replace(/^www\./, "")
 }
 export function matchesSite(url: string, host: string): boolean {
-  try { const candidate = new URL(url); return ["http:", "https:"].includes(candidate.protocol) && (candidate.hostname.replace(/\.$/, "") === host || candidate.hostname.replace(/\.$/, "").endsWith(`.${host}`)) } catch { return false }
+  try {
+    const candidate = new URL(url)
+    const candidateHost = candidate.hostname.replace(/\.$/, "")
+    return ["http:", "https:"].includes(candidate.protocol) &&
+      (candidateHost === host || candidateHost.endsWith(`.${host}`))
+  } catch { return false }
 }
 export function localDay(now: number): string {
   const date = new Date(now)
@@ -22,11 +27,11 @@ export function isSiteBlocked(rule: SiteLimit, now: number): boolean {
   return rule.mode === "block" ? now < rule.until : rule.day === localDay(now) && rule.used >= rule.minutes * 60_000
 }
 export function accountUsage(rules: SiteLimit[], url: string, from: number, now: number): SiteLimit[] {
+  const day = localDay(now)
+  // A sleeping machine or a stopped worker must not accrue hours of phantom usage.
+  const start = Math.max(from, now - 60_000, new Date(new Date(now).setHours(0, 0, 0, 0)).getTime())
   return rules.filter(rule => rule.mode === "daily" || rule.until > now).map(rule => {
     if (rule.mode !== "daily") return rule
-    const day = localDay(now)
-    // A sleeping machine or a stopped worker must not accrue hours of phantom usage.
-    const start = Math.max(from, now - 60_000, new Date(new Date(now).setHours(0, 0, 0, 0)).getTime())
     return { ...rule, day, used: Math.min(rule.minutes * 60_000, (rule.day === day ? rule.used : 0) + (matchesSite(url, rule.host) ? Math.max(0, now - start) : 0)) }
   })
 }

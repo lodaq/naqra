@@ -3,9 +3,13 @@ import { mediaUrl } from "./saved"
 // Prefer the whole media card so title and thumbnail links share one button.
 export const LINKEDIN_CARD = '[componentkey^="update-card-focus"], [data-view-name="feed-full-update"], [data-id^="urn:li:activity:"], .feed-shared-update-v2, .occludable-update, [data-urn^="urn:li:activity:"], [data-urn^="urn:li:share:"], [data-urn^="urn:li:ugcPost:"]'
 const CARD = "ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, ytd-reel-item-renderer, ytd-reel-video-renderer, yt-lockup-view-model, yt-shorts-lockup-view-model, ytm-shorts-lockup-view-model, article, [role=article], [data-pagelet^=FeedUnit]"
+const isLinkedInHost = (hostname: string) => /^(?:www\.|m\.)?linkedin\.com$/.test(hostname)
+const isFacebookHost = (hostname: string) => /^(?:www\.|m\.)?facebook\.com$/.test(hostname)
 export function findMediaTargets(root: Document, pageUrl: string): Map<HTMLElement, string | null> {
   const targets = new Map<HTMLElement, string | null>()
-  const linkedin = /^(?:www\.|m\.)?linkedin\.com$/.test(new URL(pageUrl).hostname)
+  const hostname = new URL(pageUrl).hostname
+  const linkedin = isLinkedInHost(hostname)
+  const facebook = isFacebookHost(hostname)
   const cardSelector = linkedin ? LINKEDIN_CARD : CARD
   if (linkedin) {
     for (const card of root.querySelectorAll<HTMLElement>(LINKEDIN_CARD)) {
@@ -16,15 +20,14 @@ export function findMediaTargets(root: Document, pageUrl: string): Map<HTMLEleme
       targets.set(card, url)
     }
   }
-  const facebook = /^(?:www\.|m\.)?facebook\.com$/.test(new URL(pageUrl).hostname)
   for (const anchor of root.querySelectorAll<HTMLAnchorElement>("a[href]")) {
     let destination: URL
     try { destination = new URL(anchor.href) } catch { continue }
     if (destination.searchParams.has("comment_id") || destination.searchParams.has("reply_comment_id")) continue
     const url = mediaUrl(anchor.href)
-    if (linkedin && !/^(?:www\.|m\.)?linkedin\.com$/.test(destination.hostname)) continue
+    if (linkedin && !isLinkedInHost(destination.hostname)) continue
     // Feed experiments omit article wrappers and hydrate timestamp links on hover.
-    const timestamp = facebook && /^(?:www\.|m\.)?facebook\.com$/.test(destination.hostname) && /(?:\b(?:ago|yesterday|just now|[0-9]+\s*[smhdwy])\b|منذ|ساعة|ساعات|دقيقة|دقائق|ثانية|أمس)/i.test(
+    const timestamp = facebook && isFacebookHost(destination.hostname) && /(?:\b(?:ago|yesterday|just now|[0-9]+\s*[smhdwy])\b|منذ|ساعة|ساعات|دقيقة|دقائق|ثانية|أمس)/i.test(
       `${anchor.textContent ?? ""} ${anchor.getAttribute?.("aria-label") ?? ""} ${anchor.getAttribute?.("title") ?? ""}`,
     )
     const rawHref = anchor.getAttribute?.("href")
@@ -60,9 +63,9 @@ export function findMediaTargets(root: Document, pageUrl: string): Map<HTMLEleme
     }
   }
   for (const video of videos) {
-    const target = video.closest<HTMLElement>(cardSelector) ?? video.parentElement
-    if (!target || targets.has(target)) continue
     const card = video.closest<HTMLElement>(cardSelector)
+    const target = card ?? video.parentElement
+    if (!target || targets.has(target)) continue
     const id = card?.getAttribute("video-id") ?? card?.getAttribute("data-video-id")
     const ownUrl = id ? mediaUrl(`https://www.youtube.com/watch?v=${id}`) : null
     if (ownUrl) { targets.set(target, ownUrl); continue }
@@ -80,7 +83,7 @@ export function findMediaTargets(root: Document, pageUrl: string): Map<HTMLEleme
   }
   // Facebook may expose a post's permalink only after its timestamp is hovered.
   // Keep a control on those cards too; resolve their link again when saving.
-  if (/^(?:www\.|m\.)?(?:facebook|instagram)\.com$/.test(new URL(pageUrl).hostname)) {
+  if (facebook || /^(?:www\.|m\.)?instagram\.com$/.test(hostname)) {
     for (const card of root.querySelectorAll<HTMLElement>('article, [role=article], [data-pagelet^=FeedUnit]')) {
       if (card.parentElement?.closest('article, [role=article], [data-pagelet^=FeedUnit]')) continue
       if (![...targets.keys()].some(target => card.contains(target))) targets.set(card, null)
