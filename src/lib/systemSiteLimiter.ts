@@ -1,4 +1,4 @@
-import { isSiteBlocked, matchesSite, type SiteLimit } from "./siteLimiter"
+import { blockMatchingTabs, clearLimiterRules, isSiteBlocked, limiterRuleIds, type SiteLimit } from "./siteLimiter"
 
 export const SYSTEM_LIMITER_VIEW = "systemSiteLimiterView"
 export const SYSTEM_LIMITER_ALARM = "zed-system-site-limiter"
@@ -15,9 +15,7 @@ export function setSystemSiteLimiterEnabled(enabled: boolean) {
   if (!enabled) {
     const task = pending.then(async () => {
       await chrome.alarms?.clear(SYSTEM_LIMITER_ALARM)
-      const current = await chrome.declarativeNetRequest?.getDynamicRules()
-      const removeRuleIds = current?.filter(rule => rule.id >= FIRST_RULE && rule.id < FIRST_RULE + 1000).map(rule => rule.id) ?? []
-      if (removeRuleIds.length) await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds })
+      await clearLimiterRules(FIRST_RULE)
     })
     pending = task.catch(() => {})
   }
@@ -37,7 +35,7 @@ export function systemSiteLimiter(action: "status" | "add" | "report", input: { 
     const now = Date.now()
     const current = await chrome.declarativeNetRequest.getDynamicRules()
     await chrome.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: current.filter(rule => rule.id >= FIRST_RULE && rule.id < FIRST_RULE + 1000).map(rule => rule.id),
+      removeRuleIds: limiterRuleIds(current, FIRST_RULE),
       addRules: rules.flatMap((rule, index) => isSiteBlocked(rule, now) || rule.locked ? [{
         id: FIRST_RULE + index, priority: 1,
         action: { type: "block" as chrome.declarativeNetRequest.RuleActionType },
@@ -46,12 +44,7 @@ export function systemSiteLimiter(action: "status" | "add" | "report", input: { 
     })
     await chrome.storage.local.set({ [SYSTEM_LIMITER_VIEW]: rules })
     const blocked = rules.filter(rule => isSiteBlocked(rule, now) || rule.locked)
-    if (blocked.length) {
-      const tabs = await chrome.tabs.query({})
-      await Promise.all(tabs.filter(tab => tab.id !== undefined && blocked.some(rule => matchesSite(tab.url ?? "", rule.host))).map(async tab => {
-        try { await chrome.tabs.update(tab.id!, { url: chrome.runtime.getURL("site-blocked.html") }) } catch { /* Tab closed. */ }
-      }))
-    }
+    if (blocked.length) await blockMatchingTabs(blocked)
     if (rules.length) await chrome.alarms.create(SYSTEM_LIMITER_ALARM, { when: now + 30_000 })
     else await chrome.alarms.clear(SYSTEM_LIMITER_ALARM)
     return rules

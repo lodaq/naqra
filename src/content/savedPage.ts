@@ -1,7 +1,7 @@
 import tokens from "../design-system/tokens.css?raw"
 import saveIcon from "../design-system/save.svg?raw"
 import { COLLECTIONS_KEY, readCollections, readSaved, mediaUrl, SAVED_BUTTONS_KEY, SAVED_KEY, type SavedItem } from "../lib/saved"
-import { findMediaTargets, findLinkedInActionRow, LINKEDIN_CARD } from "../lib/mediaTargets"
+import { findMediaTargets, findLinkedInActionRow, isFacebookHost, isLinkedInHost, LINKEDIN_CARD } from "../lib/mediaTargets"
 
 type SaveEntry = { mount: HTMLElement; previousPosition: string | null; host: HTMLDivElement; button: HTMLButtonElement; url: string | null; busy: boolean }
 const state = globalThis as typeof globalThis & { __zedSaveInstalled?: boolean }
@@ -72,7 +72,7 @@ function installSaveButtons() {
     for (const [target, entry] of entries) {
       if (targets.get(target) !== entry.url || !entry.host.isConnected || entry.host.parentElement !== entry.mount) { resetMount(entry); entries.delete(target) }
     }
-    const linkedin = /^(?:www\.|m\.)?linkedin\.com$/.test(location.hostname), facebook = /^(?:www\.|m\.)?facebook\.com$/.test(location.hostname)
+    const linkedin = isLinkedInHost(location.hostname), facebook = isFacebookHost(location.hostname)
     for (const [target, url] of targets) {
       if (entries.has(target)) continue
       const actions = linkedin ? findLinkedInActionRow(target) : null

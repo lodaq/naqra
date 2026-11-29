@@ -3,8 +3,8 @@ import { mediaUrl } from "./saved"
 // Prefer the whole media card so title and thumbnail links share one button.
 export const LINKEDIN_CARD = '[componentkey^="update-card-focus"], [data-view-name="feed-full-update"], [data-id^="urn:li:activity:"], .feed-shared-update-v2, .occludable-update, [data-urn^="urn:li:activity:"], [data-urn^="urn:li:share:"], [data-urn^="urn:li:ugcPost:"]'
 const CARD = "ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, ytd-reel-item-renderer, ytd-reel-video-renderer, yt-lockup-view-model, yt-shorts-lockup-view-model, ytm-shorts-lockup-view-model, article, [role=article], [data-pagelet^=FeedUnit]"
-const isLinkedInHost = (hostname: string) => /^(?:www\.|m\.)?linkedin\.com$/.test(hostname)
-const isFacebookHost = (hostname: string) => /^(?:www\.|m\.)?facebook\.com$/.test(hostname)
+export const isLinkedInHost = (hostname: string) => /^(?:www\.|m\.)?linkedin\.com$/.test(hostname)
+export const isFacebookHost = (hostname: string) => /^(?:www\.|m\.)?facebook\.com$/.test(hostname)
 export function findMediaTargets(root: Document, pageUrl: string): Map<HTMLElement, string | null> {
   const targets = new Map<HTMLElement, string | null>()
   const hostname = new URL(pageUrl).hostname

@@ -1,7 +1,7 @@
 import { saveCurrentTab } from "./links"
 import { handlePageAction } from "./pageActions"
 import { handleScreenshotMessage } from "./screenshots"
-import { generatePassword } from "./passwordGenerator"
+import { DEFAULT_PASSWORD_OPTIONS, generatePassword } from "./passwordGenerator"
 import { SHORTCUT_ACTIONS, readShortcuts } from "./shortcuts"
 import { getFeatureTitle, INSTALLED_FEATURES_KEY, isFeatureInstalled, SHORTCUT_FEATURE } from "./features"
 import { MODE_KEYS, BOOLEAN_KEYS, type ModeAction, type PageActionRequest } from "./actionRegistry"
@@ -50,7 +50,7 @@ export async function executeShortcut(id: string, tabId: number) {
     case "action3": case "action4": await chrome.storage.local.set({ videoQualityFallback: id === "action3" ? "higher" : "lower" }); return page("applyVideoQuality")
     case "action5": case "action6": return page("volumeBoost", Math.min(2000, Math.max(100, Number(stored.volumeBoost ?? 100) + (id === "action5" ? 10 : -10))))
     case "action7": return page("volumeBoost", 100)
-    case "action8": return { password: generatePassword({ length: 20, uppercase: true, lowercase: true, numbers: true, symbols: true }) }
+    case "action8": return { password: generatePassword(DEFAULT_PASSWORD_OPTIONS) }
     case "action9": return page("applyCustomScrollbar")
     case "action10": return page("hideMainScrollBar")
     case "action11": return page("hideAllScrollBars")

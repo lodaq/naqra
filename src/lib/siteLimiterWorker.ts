@@ -1,4 +1,4 @@
-import { accountUsage, isSiteBlocked, LIMITER_KEY, localDay, matchesSite, midnight, siteHost, type SiteLimit } from "./siteLimiter"
+import { accountUsage, blockMatchingTabs, clearLimiterRules, isSiteBlocked, LIMITER_KEY, limiterRuleIds, localDay, matchesSite, midnight, siteHost, type SiteLimit } from "./siteLimiter"
 const ALARM = "zed-site-limiter"
 const SESSION = "siteLimiterCheckpoint"
 const FIRST_ID = 700_000
@@ -12,9 +12,7 @@ export function setSiteLimiterEnabled(enabled: boolean) {
   if (!enabled) {
     const task = pending.then(async () => {
       await chrome.alarms?.clear(ALARM)
-      const current = await chrome.declarativeNetRequest?.getDynamicRules()
-      const removeRuleIds = current?.filter(rule => rule.id >= FIRST_ID && rule.id < FIRST_ID + 1000).map(rule => rule.id) ?? []
-      if (removeRuleIds.length) await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds })
+      await clearLimiterRules(FIRST_ID)
     })
     pending = task.catch(() => {})
   }
@@ -40,13 +38,11 @@ export function updateSiteLimiter(input?: { url?: unknown; mode?: unknown; minut
     const blocked = rules.filter(rule => isSiteBlocked(rule, now))
     const current = await chrome.declarativeNetRequest.getDynamicRules()
     await chrome.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: current.filter(rule => rule.id >= FIRST_ID && rule.id < FIRST_ID + 1000).map(rule => rule.id),
+      removeRuleIds: limiterRuleIds(current, FIRST_ID),
       addRules: blocked.map(rule => ({ id: rule.id, priority: 1, action: { type: "block" as chrome.declarativeNetRequest.RuleActionType }, condition: { requestDomains: [rule.host], resourceTypes: ["main_frame" as chrome.declarativeNetRequest.ResourceType] } })),
     })
     const tabs = await chrome.tabs.query({})
-    await Promise.all(tabs.filter(tab => tab.id !== undefined && blocked.some(rule => matchesSite(tab.url ?? "", rule.host))).map(async tab => {
-      try { await chrome.tabs.update(tab.id!, { url: chrome.runtime.getURL("site-blocked.html") }) } catch { /* Tab may have closed. */ }
-    }))
+    await blockMatchingTabs(blocked, tabs)
     const window = await chrome.windows.getLastFocused()
     const active = tabs.find(tab => tab.active && tab.windowId === window.id)
     const idle = await chrome.idle.queryState(60)

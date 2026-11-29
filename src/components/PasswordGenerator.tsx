@@ -56,11 +56,7 @@ export default function PasswordGenerator({ initialOptions=DEFAULT_PASSWORD_OPTI
         <Button variant="default" className="zed-password-copy" disabled={!password} onClick={copy}>Copy</Button>
       </div>
 
-      {error ? (
-        <p role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : null}
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
 
       <Card><div className="space-y-1.5">
         <div className="flex items-center justify-between text-xs">

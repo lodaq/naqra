@@ -131,14 +131,12 @@ async function installShortcutsInOpenTabs(tabId?: number) {
     }
   }))
 }
-chrome.runtime.onInstalled.addListener(() => {
+const bootstrap = () => {
   void installShortcutsInOpenTabs().catch(console.error)
   void syncInstalledFeatures().catch(console.error)
-})
-chrome.runtime.onStartup.addListener(() => {
-  void installShortcutsInOpenTabs().catch(console.error)
-  void syncInstalledFeatures().catch(console.error)
-})
+}
+chrome.runtime.onInstalled.addListener(bootstrap)
+chrome.runtime.onStartup.addListener(bootstrap)
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.blackAndWhite) {
     void getInstalledFeatures().then(installed => {

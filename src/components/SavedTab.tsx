@@ -2,8 +2,7 @@ import { useStoredValue } from "@/lib/useStoredValue"
 import { COLLECTIONS_KEY, SAVED_KEY, SAVED_BUTTONS_KEY, type SavedItem } from "@/lib/saved"
 import { Button } from "./ui/button"
 import { Icon } from "@/design-system/Icon"
-import { LetterAvatar } from "@/design-system/components"
-import { SwitchRow } from "@/design-system/components"
+import { LetterAvatar, SwitchRow } from "@/design-system/components"
 import { Activity, memo, useMemo, useState } from "react"
 
 const EMPTY_COLLECTIONS: string[] = []

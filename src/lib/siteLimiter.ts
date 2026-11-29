@@ -14,6 +14,22 @@ export function matchesSite(url: string, host: string): boolean {
       (candidateHost === host || candidateHost.endsWith(`.${host}`))
   } catch { return false }
 }
+export const limiterRuleIds = (rules: readonly { id: number }[], firstId: number) =>
+  rules.filter(rule => rule.id >= firstId && rule.id < firstId + 1000).map(rule => rule.id)
+
+export async function clearLimiterRules(firstId: number) {
+  const current = await chrome.declarativeNetRequest?.getDynamicRules()
+  const removeRuleIds = limiterRuleIds(current ?? [], firstId)
+  if (removeRuleIds.length) await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds })
+}
+
+export async function blockMatchingTabs(blocked: SiteLimit[], tabs?: chrome.tabs.Tab[]) {
+  const open = tabs ?? await chrome.tabs.query({})
+  await Promise.all(open.filter(tab => tab.id !== undefined && blocked.some(rule => matchesSite(tab.url ?? "", rule.host))).map(async tab => {
+    try { await chrome.tabs.update(tab.id!, { url: chrome.runtime.getURL("site-blocked.html") }) } catch { /* Tab may have closed. */ }
+  }))
+}
+
 export function localDay(now: number): string {
   const date = new Date(now)
   return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`

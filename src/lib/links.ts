@@ -1,6 +1,7 @@
 import { changeSaved, readSaved, SAVED_KEY } from "./saved"
 
 export type SavedLink = { url: string; href: string; title: string }
+const readLinks = (value: unknown): SavedLink[] => Array.isArray(value) ? value : []
 export function normalizeLink(input: string, title?: string, fromTab = false): SavedLink | null {
   const original = input.trim()
   const url = original.replace(/^https?:\/\//i, "").replace(/\/$/, "")
@@ -15,7 +16,7 @@ export async function addLink(input: string, title?: string, fromTab = false) {
   const link = normalizeLink(input, title, fromTab)
   if (!link) return null
   const stored = await chrome.storage.local.get("savedLinks")
-  const links: SavedLink[] = Array.isArray(stored.savedLinks) ? stored.savedLinks : []
+  const links = readLinks(stored.savedLinks)
   if (links.some(item => item.url === link.url)) return false
   await chrome.storage.local.set({ savedLinks: [link, ...links] })
   return true
@@ -32,7 +33,7 @@ export async function saveCurrentTab(tab?: chrome.tabs.Tab) {
 export async function openSavedLink(link: SavedLink) {
   await chrome.tabs.create({ url: link.href })
   const stored = await chrome.storage.local.get("savedLinks")
-  const links: SavedLink[] = Array.isArray(stored.savedLinks) ? stored.savedLinks : []
+  const links = readLinks(stored.savedLinks)
   await chrome.storage.local.set({ savedLinks: links.filter(item => item.url !== link.url) })
   const saved = await chrome.storage.local.get(SAVED_KEY)
   for (const item of readSaved(saved[SAVED_KEY])) {

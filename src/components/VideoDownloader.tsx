@@ -289,7 +289,7 @@ export default function VideoDownloader({ state }: { state: DownloaderState }) {
             {([
               { key: "start", label: "Start", value: startText, current: clipRange.start, decDisabled: clipRange.start <= 0, incDisabled: clipRange.start >= clipRange.end - 1 },
               { key: "end", label: "End", value: endText, current: clipRange.end, decDisabled: clipRange.end <= clipRange.start + 1, incDisabled: clipRange.end >= duration },
-            ] as const).map((bound, index) => (
+            ] as const).map((bound) => (
               <div key={bound.key} className={`zed-time-field${bound.key === "end" ? " zed-time-field--end" : ""}`}>
                 <label className="zed-time-label" htmlFor={`zed-clip-${bound.key}`}>{bound.label}</label>
                 <div className="zed-time-controls">
@@ -309,7 +309,6 @@ export default function VideoDownloader({ state }: { state: DownloaderState }) {
                     Set to now · {formatTime(tabVideo.currentTime)}
                   </button>
                 )}
-                {index === 0 ? null : null}
               </div>
             ))}
             <div className="zed-time-length" style={{ gridColumn: 2, gridRow: 1 }}>Clip length<strong>{formatTime(clipLength)}</strong></div>

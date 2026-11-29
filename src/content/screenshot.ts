@@ -14,6 +14,7 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
     if (text) node.textContent = text
     return node
   }
+  const pngBytes = (dataUrl: string) => Uint8Array.from(atob(dataUrl.split(",")[1]), (char) => char.charCodeAt(0))
   const host = el("div")
   host.style.cssText = "all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;"
   host.classList.toggle("dark", dark)
@@ -243,7 +244,7 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
           host.style.setProperty("visibility", "hidden", "important")
           const result = await message("frame")
           check()
-          const bytes = Uint8Array.from(atob(result.image.split(",")[1]), (char) => char.charCodeAt(0))
+          const bytes = pngBytes(result.image)
           const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }))
           try {
             const width = Math.min(viewport.width, rect.x + rect.width - x)
@@ -270,7 +271,7 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
 
   function preview(dataUrl: string) {
     check()
-    const bytes = Uint8Array.from(atob(dataUrl.split(",")[1]), (char) => char.charCodeAt(0))
+    const bytes = pngBytes(dataUrl)
     const blob = new Blob([bytes], { type: "image/png" })
     previewUrl = URL.createObjectURL(blob)
     const panel = dialog("Screenshot preview")
