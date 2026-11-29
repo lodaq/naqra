@@ -89,8 +89,8 @@ export default function SettingsTab() {
     <section className={cn(popupPanel, popupSectionInner)}>
       <div className="zed-settings-header"><img className="zed-avatar" src={chrome.runtime.getURL("images/icon-48.png")} width={48} height={48} alt="" /><div className="zed-settings-identity"><h2 className={popupSectionTitle}>{t("Naqra")}</h2><p className="zed-helper">v{chrome.runtime.getManifest().version}</p></div>
         <div className="zed-actions">
-          <Button type="button" variant="outline" onClick={() => void appAction(() => reloadExtension(currentExtensionId()))}><Icon name="reload" size={16} />{t("Refresh")}</Button>
-          <Button type="button" variant="outline" onClick={() => void appAction(() => openTab(`chrome://extensions/?id=${currentExtensionId()}`))}><Icon name="settings" size={16} />{t("Settings")}</Button>
+          <Button type="button" variant="outline" size="icon" aria-label={t("Refresh")} title={t("Refresh")} onClick={() => void appAction(() => reloadExtension(currentExtensionId()))}><Icon name="reload" size={16} /></Button>
+          <Button type="button" variant="outline" size="icon" aria-label={t("Settings")} title={t("Settings")} onClick={() => void appAction(() => openTab(`chrome://extensions/?id=${currentExtensionId()}`))}><Icon name="settings" size={16} /></Button>
           <Button type="button" variant="outline" size="icon" aria-label={t("Open Naqra errors")} title={t("Errors")}
             onClick={() => void appAction(() => openTab(`brave://extensions/?errors=${currentExtensionId()}`))}><Icon name="error" size={16} /></Button>
         </div>
