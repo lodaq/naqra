@@ -38,7 +38,7 @@ export default function ShortcutsTab() {
         <div className={`zed-row zed-shortcut${active ? " zed-recording" : ""}`}>
           <span className="zed-row-text">{t(action.name)}</span>
           {!active && assigned && <span className="flex gap-1" dir="ltr">{(combos[action.id].endsWith("++") ? [...combos[action.id].slice(0, -2).split("+"), "+"] : combos[action.id].split("+")).map(part => <kbd className="zed-key" key={part}>{part}</kbd>)}</span>}
-          <button type="button" className={active ? "zed-btn zed-btn--recording" : assigned ? "zed-icon-button" : "zed-btn zed-ghost"}
+          <button type="button" className={active ? "zed-btn zed-btn--recording" : assigned ? "zed-icon-button" : "zed-icon-button"}
             aria-label={t(active ? "Record shortcut for {0}" : assigned ? "Edit shortcut for {0}" : "Add shortcut for {0}", t(action.name))}
             aria-describedby={active ? `${instructionsId}${error ? ` ${errorId}` : ""}` : undefined}
             onClick={event => { event.currentTarget.focus(); setRecording(action.id) }}
@@ -56,7 +56,7 @@ export default function ShortcutsTab() {
                 save(action.id, combo)
                 cancel()
               } catch (error) { setError((error as Error).message) }
-            }}>{active ? t("Press a shortcut…") : assigned ? <Icon name="edit" size={18} /> : t("+ Add")}</button>
+            }}>{active ? t("Press a shortcut…") : assigned ? <Icon name="edit" size={18} /> : <Icon name="plus" size={18} />}</button>
           {!active && assigned && <IconButton label={t("Remove shortcut for {0}", t(action.name))} icon="delete" onClick={() => save(action.id, "")} />}
         </div>
       </Fragment>
