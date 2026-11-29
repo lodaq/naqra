@@ -16,7 +16,10 @@ export function formatTimeForFile(seconds: number): string {
 }
 
 export function parseTime(input: string): number | null {
-  const parts = input.trim().split(":")
+  const parts = input.trim().replace(/[٠-٩۰-۹]/g, digit => {
+    const zero = digit >= "۰" ? "۰" : "٠"
+    return String(digit.charCodeAt(0) - zero.charCodeAt(0))
+  }).split(":")
   if (parts.length < 2 || parts.length > 3 || !/^\d+$/.test(parts[0])) return null
   const tail = parts.slice(1)
   if (tail.some(part => !/^[0-5]\d$/.test(part))) return null

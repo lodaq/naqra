@@ -1,3 +1,4 @@
+import { t } from "@/i18n/messages"
 import { useEffect, useId, useRef, type ReactNode } from "react"
 import { Icon, type IconName } from "./Icon"
 import { clampClipRange, formatTime, trimmerPosition } from "@/lib/clip"
@@ -15,9 +16,9 @@ export function Tile({ id, title, description, icon, badge, disabled, onClick }:
 export function SwitchRow({ label, description, checked, onChange, disabled }: { label: string; description?: string; checked: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
   return <button type="button" className="zed-switch-row" role="switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)}><span>{label}{description && <span className="zed-helper" style={{ display: "block" }}>{description}</span>}</span><span className="zed-switch" /></button>
 }
-export function StatusPill({ active }: { active: boolean }) { return <span className={`zed-pill${active ? " zed-pill--active" : ""}`}>{active ? "Active" : "Off"}</span> }
+export function StatusPill({ active }: { active: boolean }) { return <span className={`zed-pill${active ? " zed-pill--active" : ""}`}>{active ? t("Active") : t("Off")}</span> }
 export function Card({ children, active = false }: { children: ReactNode; active?: boolean }) { return <div className={`zed-card${active ? " zed-card--active" : ""}`} style={{ padding: 16 }}>{children}</div> }
-export function IconButton({ label, icon, onClick, disabled }: { label: string; icon: IconName; onClick: () => void; disabled?: boolean }) { return <button type="button" className="zed-icon-button" aria-label={label} onClick={onClick} disabled={disabled}><Icon name={icon} size={18} /></button> }
+export function IconButton({ label, icon, onClick, disabled, title }: { label: string; icon: IconName; onClick: () => void; disabled?: boolean; title?: string }) { return <button type="button" className="zed-icon-button" aria-label={label} title={title} onClick={onClick} disabled={disabled}><Icon name={icon} size={18} /></button> }
 export function LetterAvatar({ title, compact=false }: { title: string; compact?:boolean }) { return <span aria-hidden="true" className={`zed-avatar${compact?" zed-avatar--link":""}`} style={{ background: `var(--zed-avatar-${title.length % 6 + 1})` }}>{title[0]?.toUpperCase()}</span> }
 export function Notice({ title, children }: { title: string; children: ReactNode }) { return <div className="zed-notice" role="alert"><Icon name="info" /><div><strong>{title}</strong><div className="zed-helper">{children}</div></div></div> }
 export function Dialog({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
@@ -47,13 +48,14 @@ export function ChoiceGroup<T extends string>({ label, value, options, onChange 
   return <div className="zed-stack" role="radiogroup" aria-label={label} onKeyDown={event => {
     if (!["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key) || !options.length) return
     event.preventDefault()
+    const previous = getComputedStyle(event.currentTarget).direction === "rtl" ? "ArrowRight" : "ArrowLeft"
     const index = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1
-      : (current + (event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 1) + options.length) % options.length
+      : (current + (event.key === "ArrowUp" || event.key === previous ? -1 : 1) + options.length) % options.length
     onChange(options[index].id)
     event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[index]?.focus()
   }}>
     {options.map(option => <button type="button" key={option.id} role="radio" aria-checked={value === option.id} tabIndex={value === option.id ? 0 : -1} className="zed-choice" onClick={() => onChange(option.id)}>
-      <span className="zed-choice-radio" aria-hidden="true" /><span><strong>{option.label}</strong>{option.description && <span className="zed-helper block">{option.description}</span>}</span>
+      <span className="zed-choice-radio" aria-hidden="true" /><span><strong>{t(option.label)}</strong>{option.description && <span className="zed-helper block">{t(option.description)}</span>}</span>
     </button>)}
   </div>
 }
@@ -73,7 +75,7 @@ export function TimelineTrimmer({ duration, start, end, onChange, disabled = fal
 
   return (
     <div className="zed-stack">
-      <div className="zed-trim" role="group" aria-label="Clip range">
+      <div className="zed-trim" dir="ltr" role="group" aria-label={t("Clip range")}>
         <div className="zed-trim-film" aria-hidden="true">
           {Array.from({ length: 8 }, (_, index) => <span key={index} />)}
         </div>
@@ -88,7 +90,7 @@ export function TimelineTrimmer({ duration, start, end, onChange, disabled = fal
           step={1}
           value={safe.start}
           disabled={disabled}
-          aria-label="Clip start"
+          aria-label={t("Clip start")}
           aria-valuetext={formatTime(safe.start)}
           onChange={(event) => {
             const nextStart = Math.min(Number(event.target.value), safe.end - 1)
@@ -103,7 +105,7 @@ export function TimelineTrimmer({ duration, start, end, onChange, disabled = fal
           step={1}
           value={safe.end}
           disabled={disabled}
-          aria-label="Clip end"
+          aria-label={t("Clip end")}
           aria-valuetext={formatTime(safe.end)}
           onChange={(event) => {
             const nextEnd = Math.max(Number(event.target.value), safe.start + 1)
@@ -111,7 +113,7 @@ export function TimelineTrimmer({ duration, start, end, onChange, disabled = fal
           }}
         />
       </div>
-      <div className="zed-trim-scale" aria-hidden="true">
+      <div className="zed-trim-scale" dir="ltr" aria-hidden="true">
         <span>0:00</span>
         <span>{formatTime(max)}</span>
       </div>

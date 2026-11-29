@@ -1,3 +1,5 @@
+import { t } from "@/i18n/messages"
+import { useLanguage } from "@/i18n/useLanguage"
 import { popupPanel, popupSectionInner, popupSectionTitle } from "@/lib/popupLayout"
 import { cn } from "@/lib/utils"
 import { sendPageAction } from "@/lib/withActiveTab"
@@ -20,11 +22,12 @@ const YOUTUBE_TOGGLES: readonly {
 function YoutubeToggleItem({ config }: { config: (typeof YOUTUBE_TOGGLES)[number] }) {
   const [checked, , loaded] = useStoredValue<boolean>(config.storageKey, false)
   if (!loaded) return null
-  return <SwitchRow label={config.label} checked={checked}
-    onChange={next => void sendPageAction(config.action, `${config.subject} ${config.states[Number(next)]}`, next)} />
+  return <SwitchRow label={t(config.label)} checked={checked}
+    onChange={next => void sendPageAction(config.action, t("{0} {1}", t(config.subject), t(config.states[Number(next)])), next)} />
 }
 
 export default function YoutubeTab() {
+  useLanguage()
   return (
     <div className="flex flex-col gap-3 px-0.5 pb-1 pt-3">
       <section className={cn(popupPanel, popupSectionInner)} aria-labelledby="zed-youtube-heading">

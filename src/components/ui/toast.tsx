@@ -1,3 +1,4 @@
+import { localizeError, t } from "@/i18n/messages"
 import { cn } from "@/lib/utils"
 import { Icon } from "@/design-system/Icon"
 import * as Toast from "@radix-ui/react-toast"
@@ -14,13 +15,13 @@ export function Toaster() {
     <Toast.Provider duration={1800} swipeDirection="up">
       {toasts.map(({ id, title, description, variant, className, ...props }) => (
         <Toast.Root key={id} role="status" aria-live="polite"
-          data-variant={variant} className={cn("zed-toast group pointer-events-auto relative flex items-center gap-2 pr-8", className)} {...props}>
+          data-variant={variant} className={cn("zed-toast pointer-events-auto flex items-center gap-2", className)} {...props}>
           <div className="grid gap-1">
-            {title && <Toast.Title className="font-semibold">{title}</Toast.Title>}
-            {description && <Toast.Description className="opacity-90">{description}</Toast.Description>}
+            {title && <Toast.Title className="font-semibold">{typeof title === "string" ? localizeError(title) : title}</Toast.Title>}
+            {description && <Toast.Description className="opacity-90">{typeof description === "string" ? localizeError(description) : description}</Toast.Description>}
           </div>
-          <Toast.Close aria-label="Dismiss notification" toast-close=""
-            className="absolute right-2 top-2 rounded-[var(--zed-radius-lg)] p-1 text-foreground/50 opacity-0 hover:text-foreground focus:opacity-100 focus:outline-none group-hover:opacity-100">
+          <Toast.Close aria-label={t("Dismiss notification")} toast-close=""
+            className="zed-icon-button">
             <Icon name="close" size={12} />
           </Toast.Close>
         </Toast.Root>

@@ -1,3 +1,5 @@
+import { t, localizeError } from "./page-language.js"
+
 const copy = document.querySelector("button")
 let image
 let parentOrigin
@@ -38,9 +40,9 @@ copy.addEventListener("click", async (event) => {
       image.contentWindow.focus()
       if (!image.contentDocument.execCommand("copy")) throw new Error("Copy failed")
     }
-    report("Copied to clipboard")
+    report(t("Copied to clipboard"))
   } catch (error) {
-    report(`Clipboard copy failed: ${error.message || error}. Try again or use Download.`)
+    report(t("Clipboard copy failed: {0}. Try again or use Download.", localizeError(error.message || error)))
   } finally {
     copy.disabled = false
     copy.focus({ preventScroll: true })

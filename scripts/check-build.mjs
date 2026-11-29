@@ -7,7 +7,8 @@ import { Script } from "node:vm"
 const root = resolve("dist")
 const manifest = JSON.parse(readFileSync(resolve(root, "manifest.json"), "utf8"))
 assert.equal(manifest.background.type, "module")
-const paths = [manifest.action.default_popup, manifest.background.service_worker, "theme.css", "scrollbar.css",
+const paths = [manifest.action.default_popup, manifest.background.service_worker, "theme.css", "scrollbar.css", "page-language.js",
+  "_locales/ar/messages.json", "_locales/en/messages.json",
   ...manifest.web_accessible_resources.flatMap((entry) => entry.resources),
   ...Object.values(manifest.icons), ...manifest.content_scripts.flatMap((entry) => entry.js)]
 for (const file of paths) assert.ok(existsSync(resolve(root, file)), `Missing manifest asset: ${file}`)

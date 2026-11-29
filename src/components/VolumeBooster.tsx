@@ -1,3 +1,4 @@
+import { t } from "@/i18n/messages"
 import { Card } from "@/design-system/components"
 import { Button } from "@/components/ui/button"
 import { popupControlRow } from "@/lib/popupLayout"
@@ -19,14 +20,14 @@ export default function VolumeBooster() {
 
   const applyBoost = (value: number) => {
     const next = clampBoost(value)
-    void sendPageAction("volumeBoost", `Volume boost ${next}%`, next)
+    void sendPageAction("volumeBoost", t("Volume boost {0}%", next), next)
   }
 
   return (
     <section className="zed-stack">
       <Card><div className="flex flex-wrap items-center justify-between gap-3">
-        <label htmlFor="zed-volume-boost" className="text-sm font-medium">Volume boost</label>
-        <output htmlFor="zed-volume-boost" className="zed-volume">{boost}%</output>
+        <label htmlFor="zed-volume-boost" className="text-sm font-medium">{t("Volume boost")}</label>
+        <output htmlFor="zed-volume-boost" className="zed-volume" dir="ltr">{boost}%</output>
       </div>
       <input
         id="zed-volume-boost"
@@ -37,14 +38,14 @@ export default function VolumeBooster() {
         value={boost}
         onChange={(event) => applyBoost(Number(event.target.value))}
         className="w-full accent-primary"
-        aria-label="Volume boost"
+        aria-label={t("Volume boost")}
       />
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Boosts audio and video up to 2000%. High levels may cause distortion or damage speakers.
+        {t("Boosts audio and video up to 2000%. High levels may cause distortion or damage speakers.")}
       </p>
       </Card><div className={popupControlRow}>
         <Button type="button" className="flex-1" onClick={() => applyBoost(MIN_BOOST)}>
-          Reset to 100%
+          {t("Reset to 100%")}
         </Button>
       </div>
     </section>

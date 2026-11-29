@@ -1,3 +1,4 @@
+import { readLanguage } from "@/i18n/language"
 import { afterEach, describe, expect, it, vi } from "@/test/bun-test"
 import {
   exportSettings,
@@ -22,6 +23,21 @@ function storage(initial: Record<string, unknown>) {
 }
 
 describe("settings transfer", () => {
+  it("merges and validates language choices and uses Arabic again after reset", async () => {
+    const { values } = storage({ interfaceLanguage: "en", savedItems: [] })
+    expect((await exportSettings()).settings.interfaceLanguage).toBe("en")
+    await importSettings({ version: 1, settings: { darkTheme: false } })
+    expect(values.interfaceLanguage).toBe("en")
+    await expect(importSettings({ version: 1, settings: { interfaceLanguage: "fr", darkTheme: true } })).rejects.toThrow("interfaceLanguage")
+    expect(values.darkTheme).toBe(false)
+    await importSettings({ version: 1, settings: { interfaceLanguage: "ar" } })
+    expect(values.interfaceLanguage).toBe("ar")
+    await importSettings({ version: 1, settings: { interfaceLanguage: "en" } })
+    await resetSettings()
+    expect(values).toEqual({ savedItems: [] })
+    expect(readLanguage(values.interfaceLanguage)).toBe("ar")
+  })
+
   it("appends screenshots to legacy section orders in backups, reads, and partial imports", async () => {
     const order = ["modes", "password", "playback", "volume", "quality", "scrollbars"]
     storage({ miscSectionOrder: order })

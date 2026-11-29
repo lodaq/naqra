@@ -31,7 +31,7 @@ try {
   await evaluate(`() => { chrome.runtime.connectNative = () => { throw new Error('Specified native messaging host not found.'); }; }`, worker)
   await call("resize_page", { pageId: 1, width: 640, height: 600 })
   await evaluate(`async () => {
-    await chrome.storage.local.set({ installedFeatures: ["downloader"] });
+    await chrome.storage.local.set({ interfaceLanguage: "en", installedFeatures: ["downloader"] });
     for (let attempt = 0; attempt < 50 && !document.querySelector('#zed-tool-downloader'); attempt++) await new Promise(r => setTimeout(r, 20));
     document.documentElement.style.setProperty('--zed-popup-width', '640px');
     document.documentElement.style.setProperty('--zed-popup-h', '600px');

@@ -1,7 +1,9 @@
+import type { Language } from "@/i18n/language"
 import type { ScreenshotMode } from "../lib/screenshotModes"
 
 // Injected with executeScript: keep runtime helpers inside this function.
-export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss: string, dark = true) {
+export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss: string, dark = true, language: Language = "en", messages: Record<string, string> = {}) {
+  const t = (message: string) => Object.prototype.hasOwnProperty.call(messages, message) ? messages[message] : message
   type Rect = { x: number; y: number; width: number; height: number }
   const state = window as Window & { __zedScreenshotClose?: () => void }
   state.__zedScreenshotClose?.()
@@ -18,6 +20,8 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
   const host = el("div")
   host.style.cssText = "all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;"
   host.classList.toggle("dark", dark)
+  host.lang = language
+  host.dir = language === "ar" ? "rtl" : "ltr"
   const shadow = host.attachShadow({ mode: "closed" })
   const style = el("style", "", scrollbarCss + `
     *{box-sizing:border-box;animation:none!important;transition:none!important}
@@ -28,14 +32,6 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
     .preview[open]{display:flex;flex-direction:column}
     .header{flex-shrink:0;display:flex;align-items:start;justify-content:space-between;gap:20px;margin-bottom:16px}
     h2{font:inherit;font-size: var(--zed-fs-lg);font-weight:600;margin:0}
-    button,a{border-radius:var(--zed-radius-md);font:inherit;cursor:pointer;padding:8px 16px;border:1px solid var(--input);color:var(--foreground);background:transparent;text-decoration:none}
-    .footer button,.footer a{display:inline-flex;align-items:center;justify-content:center;height:36px;font-weight:500}
-    button:hover:not(:disabled),a:hover{background:var(--accent);color:var(--accent-foreground)}
-    button:focus-visible,a:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
-    button:disabled{opacity:.6;cursor:default}
-    .close{border:0;padding:0 4px;color:var(--muted-foreground);line-height:1}
-    .download{background:var(--primary);color:var(--primary-foreground)}
-    .download:hover{opacity:.9}
     .image{max-height:min(460px,calc(80dvh - 180px));overflow:auto;background:var(--muted);min-height:0;flex:1 1 auto}
     img{display:block;width:100%;height:auto}
     .footer{flex-shrink:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:end;align-items:center;margin-top:16px}
@@ -53,7 +49,7 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
 
   async function message(type: string, extra: Record<string, unknown> = {}) {
     const result = await chrome.runtime.sendMessage({ type: `screenshot:${type}`, token, ...extra })
-    if (!result?.ok) throw new Error(result?.error || "Screenshot failed")
+    if (!result?.ok) throw new Error(result?.error || t("Screenshot failed"))
     return result
   }
   function close() {
@@ -78,7 +74,7 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
     if (document.visibilityState !== "visible") throw new Error("Keep this tab visible during capture")
   }
   const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-  function button(label: string, className = "") {
+  function button(label: string, className = "zed-btn") {
     const result = el("button", className, label)
     result.type = "button"
     return result
@@ -87,8 +83,9 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
     const result = el("dialog", "preview")
     result.setAttribute("aria-label", title)
     const header = el("div", "header")
-    const dismiss = button("×", "close")
-    dismiss.setAttribute("aria-label", "Close screenshot preview")
+    const dismiss = button("", "zed-icon-button")
+    dismiss.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+    dismiss.setAttribute("aria-label", t("Close screenshot preview"))
     dismiss.onclick = close
     header.append(el("h2", "", title), dismiss)
     result.append(header)
@@ -100,9 +97,9 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
   function showError(error: unknown) {
     if (signal.aborted) return
     shadow.querySelectorAll("dialog").forEach((node) => node.remove())
-    const text = el("p", "", error instanceof Error ? error.message : String(error))
+    const text = el("p", "", t(error instanceof Error ? error.message : String(error)))
     text.setAttribute("role", "alert")
-    dialog("Screenshot failed").append(text)
+    dialog(t("Screenshot failed")).append(text)
   }
 
   async function select(): Promise<Rect> {
@@ -115,10 +112,10 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
       picker.setAttribute("role", "dialog")
       picker.tabIndex = 0
       const hint = el("div", "hint", mode === "area"
-        ? "Drag an area. Keyboard: arrows move, Shift+arrows resize, Enter captures. Escape cancels."
-        : "Click an element. Keyboard: ↑ parent, ↓ child, ←/→ siblings, Enter captures. Escape cancels.")
+        ? t("Drag an area. Keyboard: arrows move, Shift+arrows resize, Enter captures. Escape cancels.")
+        : t("Click an element. Keyboard: ↑ parent, ↓ child, ←/→ siblings, Enter captures. Escape cancels."))
       hint.id = "instructions"
-      picker.setAttribute("aria-label", mode === "area" ? "Select screenshot area" : "Select screenshot element")
+      picker.setAttribute("aria-label", mode === "area" ? t("Select screenshot area") : t("Select screenshot element"))
       picker.setAttribute("aria-describedby", hint.id)
       const box = el("div", "box")
       let rect: Rect = { x: Math.round(innerWidth / 4), y: Math.round(innerHeight / 4), width: Math.round(innerWidth / 2), height: Math.round(innerHeight / 2) }
@@ -274,14 +271,14 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
     const bytes = pngBytes(dataUrl)
     const blob = new Blob([bytes], { type: "image/png" })
     previewUrl = URL.createObjectURL(blob)
-    const panel = dialog("Screenshot preview")
+    const panel = dialog(t("Screenshot preview"))
     const image = el("div", "image")
     image.tabIndex = 0
-    image.setAttribute("aria-label", "Screenshot image. Scroll to inspect the full capture.")
+    image.setAttribute("aria-label", t("Screenshot image. Scroll to inspect the full capture."))
     const screenshot = el("img")
     screenshot.onerror = () => showError(new Error("Could not load screenshot preview"))
     screenshot.src = previewUrl
-    screenshot.alt = "Captured screenshot"
+    screenshot.alt = t("Captured screenshot")
     image.append(screenshot)
     const footer = el("div", "footer")
     const status = el("p", "status")
@@ -289,31 +286,31 @@ export function runScreenshot(mode: ScreenshotMode, token: string, scrollbarCss:
     // An extension-origin button can write PNGs on HTTP pages as well as HTTPS.
     const copy = el("iframe")
     copy.src = chrome.runtime.getURL("screenshot-clipboard.html")
-    copy.title = "Copy screenshot to clipboard"
-    copy.style.cssText = "width:180px;height:44px;border:0;max-width:100%;margin:-4px 0"
+    copy.title = t("Copy screenshot to clipboard")
+    copy.style.cssText = "width:180px;height:calc(var(--zed-h-compact) + 2 * var(--zed-space-1));border:0;max-width:100%;margin:calc(-1 * var(--zed-space-1)) 0"
     const copyOrigin = new URL(copy.src).origin
     window.addEventListener("message", (event) => {
       if (event.source !== copy.contentWindow || event.origin !== copyOrigin) return
       if (event.data?.type === "zed-screenshot-copy-ready") {
-        if (blob.size > 24 * 1024 * 1024) { status.textContent = "Image is too large to copy. Use Download instead."; return }
+        if (blob.size > 24 * 1024 * 1024) { status.textContent = t("Image is too large to copy. Use Download instead."); return }
         copy.contentWindow?.postMessage({ type: "zed-screenshot-image", token, dark, image: dataUrl }, copyOrigin)
       } else if (event.data?.type === "zed-screenshot-close") close()
       else if (event.data?.type === "zed-screenshot-copy" && typeof event.data.message === "string") status.textContent = event.data.message
     }, { signal })
-    const download = el("a", "download", "Download")
+    const download = el("a", "zed-btn zed-btn--primary", t("Download"))
     download.href = previewUrl
     download.download = `zed-screenshot-${new Date().toISOString().replace(/[:.]/g, "-")}.png`
-    const edit = button("Edit")
-    edit.setAttribute("aria-label", "Edit screenshot in miniPaint (opens a new tab)")
+    const edit = button(t("Edit"))
+    edit.setAttribute("aria-label", t("Edit screenshot in miniPaint (opens a new tab)"))
     edit.onclick = async () => {
       edit.disabled = true
-      status.textContent = "Opening miniPaint…"
+      status.textContent = t("Opening miniPaint…")
       try {
         if (blob.size > 36 * 1024 * 1024 - 32) throw new Error("This image is too large to send to miniPaint. Use Download to open it manually.")
         await message("edit", { image: dataUrl })
-        status.textContent = "Image opened in miniPaint"
+        status.textContent = t("Image opened in miniPaint")
       } catch (error) {
-        status.textContent = error instanceof Error ? error.message : "Could not open miniPaint. Try again."
+        status.textContent = t(error instanceof Error ? error.message : "Could not open miniPaint. Try again.")
       } finally { edit.disabled = false }
     }
     footer.append(copy, edit, download)

@@ -1,5 +1,7 @@
 import { isRestrictedPage } from "./withActiveTab"
 
+import { t } from "@/i18n/messages"
+
 export type YoutubeTabVideo = {
   url: string
   videoId: string
@@ -40,7 +42,7 @@ function readYoutubePlayerInPage(): Omit<YoutubeTabVideo, "videoId"> | null {
   const duration = Number.isFinite(video.duration) && video.duration > 0 ? Math.floor(video.duration) : 0
   const currentTime = Number.isFinite(video.currentTime) && video.currentTime >= 0 ? Math.floor(video.currentTime) : 0
   const heading = document.querySelector("ytd-watch-metadata h1 yt-formatted-string, #title h1 yt-formatted-string, h1.ytd-video-primary-info-renderer")?.textContent?.trim()
-  const title = heading || document.title.replace(/\s*-\s*YouTube\s*$/, "").trim() || "YouTube video"
+  const title = heading || document.title.replace(/\s*-\s*YouTube\s*$/, "").trim() || t("YouTube video")
   return { url: location.href, title, currentTime, duration, isLive }
 }
 

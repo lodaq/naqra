@@ -1,3 +1,4 @@
+import { localizeError, t } from "@/i18n/messages"
 import { Fragment, useId, useState } from "react"
 import { ALL_SHORTCUT_ACTIONS as SHORTCUT_ACTIONS, DEFAULT_SHORTCUTS, recordCombo, readShortcuts } from "@/lib/shortcuts"
 import { DEFAULT_INSTALLED_FEATURES, INSTALLED_FEATURES_KEY, readInstalledFeatures, SHORTCUT_FEATURE, type FeatureId } from "@/lib/features"
@@ -20,25 +21,25 @@ export default function ShortcutsTab() {
   const instructionsId = useId()
   const errorId = useId()
   const cancel = () => { setRecording(null); setError("") }
-  const save = (id: string, combo: string) => void setCombos({ ...combos, [id]: combo }).catch(() => toast({ title: "Could not save shortcut", variant: "destructive" }))
+  const save = (id: string, combo: string) => void setCombos({ ...combos, [id]: combo }).catch(() => toast({ title: t("Could not save shortcut"), variant: "destructive" }))
   return <section className="zed-stack zed-root">
-    <div className="zed-helper-row"><span className="zed-helper">Edit shortcuts here. Popup shortcuts work while Zed is open, outside text fields and dialogs. Page shortcuts also work on websites, including text fields. Browser-protected pages block page shortcuts.</span><span className="zed-count">{visibleActions.filter(a => combos[a.id]).length} of {visibleActions.length} shortcuts set</span></div>
-    <h2 className="zed-group">Standard controls · Fixed</h2>
-    <p className="zed-helper">Standard controls: Tab / Shift+Tab move focus; Enter / Space activate controls; Escape closes dialogs or cancels recording. In hint mode, type the displayed label to click. With the F shortcut, hints follow the view as you scroll. Escape or clicking a control dismisses shortcut hints.</p>
-    <h2 className="zed-group">Capture and inspection · Fixed</h2>
-    <p className="zed-helper">Screenshot selection: arrows move the area; Shift+arrows resize; Enter captures; Escape cancels. Element selection: ↑ parent, ↓ child, ←/→ siblings, Enter captures. Tab stays in the picker. Escape also closes the screenshot preview and exits inspect mode.</p>
-    {recording && <p id={instructionsId} className="zed-helper">Press a shortcut. Tab or Escape cancels recording.</p>}
-    {error && <p id={errorId} role="alert" className="zed-saved-error">{error}</p>}
+    <div className="zed-helper-row"><span className="zed-helper">{t("Edit shortcuts here. Popup shortcuts work while Zed is open, outside text fields and dialogs. Page shortcuts also work on websites, including text fields. Browser-protected pages block page shortcuts.")}</span><span className="zed-count">{t("{0} of {1} shortcuts set", visibleActions.filter(a => combos[a.id]).length, visibleActions.length)}</span></div>
+    <h2 className="zed-group">{t("Standard controls · Fixed")}</h2>
+    <p className="zed-helper">{t("Standard controls: Tab / Shift+Tab move focus; Enter / Space activate controls; Escape closes dialogs or cancels recording. In hint mode, type the displayed label to click. With the F shortcut, hints follow the view as you scroll. Escape or clicking a control dismisses shortcut hints.")}</p>
+    <h2 className="zed-group">{t("Capture and inspection · Fixed")}</h2>
+    <p className="zed-helper">{t("Screenshot selection: arrows move the area; Shift+arrows resize; Enter captures; Escape cancels. Element selection: ↑ parent, ↓ child, ←/→ siblings, Enter captures. Tab stays in the picker. Escape also closes the screenshot preview and exits inspect mode.")}</p>
+    {recording && <p id={instructionsId} className="zed-helper">{t("Press a shortcut. Tab or Escape cancels recording.")}</p>}
+    {error && <p id={errorId} role="alert" className="zed-saved-error">{localizeError(error)}</p>}
     {visibleActions.map((action, index) => {
       const active = recording === action.id
       const assigned = Boolean(combos[action.id])
       return <Fragment key={action.id}>
-        {visibleActions[index - 1]?.group !== action.group && <h2 className="zed-group">{action.group}</h2>}
+        {visibleActions[index - 1]?.group !== action.group && <h2 className="zed-group">{t(action.group)}</h2>}
         <div className={`zed-row zed-shortcut${active ? " zed-recording" : ""}`}>
-          <span className="zed-row-text">{action.name}</span>
-          {!active && assigned && <span className="flex gap-1">{(combos[action.id].endsWith("++") ? [...combos[action.id].slice(0, -2).split("+"), "+"] : combos[action.id].split("+")).map(part => <kbd className="zed-key" key={part}>{part}</kbd>)}</span>}
-          <button type="button" className={active ? "zed-inline zed-recording" : assigned ? "zed-icon-button" : "zed-inline"}
-            aria-label={`${active ? "Record" : assigned ? "Edit" : "Add"} shortcut for ${action.name}`}
+          <span className="zed-row-text">{t(action.name)}</span>
+          {!active && assigned && <span className="flex gap-1" dir="ltr">{(combos[action.id].endsWith("++") ? [...combos[action.id].slice(0, -2).split("+"), "+"] : combos[action.id].split("+")).map(part => <kbd className="zed-key" key={part}>{part}</kbd>)}</span>}
+          <button type="button" className={active ? "zed-btn zed-btn--recording" : assigned ? "zed-icon-button" : "zed-btn zed-ghost"}
+            aria-label={t(active ? "Record shortcut for {0}" : assigned ? "Edit shortcut for {0}" : "Add shortcut for {0}", t(action.name))}
             aria-describedby={active ? `${instructionsId}${error ? ` ${errorId}` : ""}` : undefined}
             onClick={event => { event.currentTarget.focus(); setRecording(action.id) }}
             onBlur={() => { if (active) cancel() }}
@@ -51,12 +52,12 @@ export default function ShortcutsTab() {
                 const combo = recordCombo(event, !action.id.startsWith("action"))
                 if (!combo) return
                 const other = SHORTCUT_ACTIONS.find(a => a.id !== action.id && combos[a.id] === combo)
-                if (other) throw new Error(`Used by ${other.name}`)
+                if (other) throw new Error(t("Used by {0}", t(other.name)))
                 save(action.id, combo)
                 cancel()
               } catch (error) { setError((error as Error).message) }
-            }}>{active ? "Press a shortcut…" : assigned ? <Icon name="edit" size={18} /> : "+ Add"}</button>
-          {!active && assigned && <IconButton label={`Remove shortcut for ${action.name}`} icon="delete" onClick={() => save(action.id, "")} />}
+            }}>{active ? t("Press a shortcut…") : assigned ? <Icon name="edit" size={18} /> : t("+ Add")}</button>
+          {!active && assigned && <IconButton label={t("Remove shortcut for {0}", t(action.name))} icon="delete" onClick={() => save(action.id, "")} />}
         </div>
       </Fragment>
     })}

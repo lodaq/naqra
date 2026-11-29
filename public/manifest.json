@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Extension Zed",
-  "description": "Personalize web pages and control media playback, scrolling, and YouTube layout.",
+  "default_locale": "ar",
+  "description": "__MSG_description__",
   "version": "2.0.0",
   "icons": {
     "16": "images/icon-16.png",
@@ -25,7 +26,7 @@
         "linux": "Alt+Z",
         "mac": "Alt+Z"
       },
-      "description": "Toggle the extension popup"
+      "description": "__MSG_popupCommand__"
     }
   },
   "background": {

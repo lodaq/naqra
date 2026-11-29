@@ -1,3 +1,5 @@
+import { observeLanguage } from "./i18n/language"
+import { localizeError, setLanguage, t } from "./i18n/messages"
 import { installSystemSiteLimiter, reportSystemForeground, setSystemSiteLimiterEnabled, systemSiteLimiter } from "./lib/systemSiteLimiter"
 import { installSiteLimiter, setSiteLimiterEnabled, updateSiteLimiter } from "./lib/siteLimiterWorker"
 import { changeSaved } from "./lib/saved"
@@ -47,7 +49,7 @@ async function showResult(result: PageActionResult) {
   }
   await Promise.all([
     chrome.action.setBadgeText({ tabId: result.tabId, text: result.ok ? "" : "!" }),
-    chrome.action.setTitle({ tabId: result.tabId, title: result.ok ? "Extension Zed" : result.error ?? "Page action failed" }),
+    chrome.action.setTitle({ tabId: result.tabId, title: result.ok ? "Extension Zed" : localizeError(result.error ?? "Page action failed") }),
   ])
 }
 
@@ -168,13 +170,19 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
 })
 
 function installSaveMenu() {
-  chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: "zed-save-text", title: "Save text to Zed", contexts: ["selection"] })
-    chrome.contextMenus.create({ id: "zed-save-link", title: "Save link to Zed", contexts: ["link"], targetUrlPatterns: ["https://*.linkedin.com/*", "https://*.facebook.com/*", "https://*.instagram.com/*", "https://*.youtube.com/*", "https://youtu.be/*"] })
-  })
+  return new Promise<void>(resolve => chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: "zed-save-text", title: t("Save text to Zed"), contexts: ["selection"] })
+    chrome.contextMenus.create({ id: "zed-save-link", title: t("Save link to Zed"), contexts: ["link"], targetUrlPatterns: ["https://*.linkedin.com/*", "https://*.facebook.com/*", "https://*.instagram.com/*", "https://*.youtube.com/*", "https://youtu.be/*"] })
+    resolve()
+  }))
 }
-// A worker restart also repairs menus missing after an unpacked reload.
-installSaveMenu()
+
+// Serialize menu updates when preferences change while the worker is starting.
+let menuUpdate = Promise.resolve()
+observeLanguage(next => {
+  setLanguage(next)
+  menuUpdate = menuUpdate.then(installSaveMenu).catch(console.error)
+})
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId !== "zed-save-text" && info.menuItemId !== "zed-save-link") return
   void changeSaved(info.menuItemId === "zed-save-link"

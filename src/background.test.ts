@@ -30,7 +30,7 @@ it("replies to runtime messages, reports failure badge, and clears badge on succ
   const failReply = vi.fn()
   message({ event: "inspectModeApply", value: true }, { id: "zed" }, failReply)
   await vi.waitFor(() => expect(badge).toHaveBeenCalledWith({ tabId: 7, text: "!" }))
-  expect(title).toHaveBeenCalledWith({ tabId: 7, title: expect.stringContaining("Preference saved") })
+  expect(title).toHaveBeenCalledWith({ tabId: 7, title: expect.stringContaining("حُفظ التفضيل") })
   expect(failReply).toHaveBeenCalledWith(expect.objectContaining({ ok: false, saved: true, tabId: 7 }))
 
   // Message with injection success
@@ -68,7 +68,9 @@ it("runs page shortcuts from a focused frame before any popup interaction", asyn
 it("backfills shortcut listeners on worker load, install and startup without a popup", async () => {
   vi.resetModules()
   const events: Record<string, () => void> = {}
-  let change!: (changes: Record<string, { newValue?: unknown }>, area: string) => void
+  type StorageListener = (changes: Record<string, { newValue?: unknown }>, area: string) => void
+  const storageListeners: StorageListener[] = []
+  const change: StorageListener = (changes, area) => { for (const listener of storageListeners) listener(changes, area) }
   const inject = vi.fn(async () => [])
   vi.stubGlobal("chrome", {
     contextMenus: { removeAll: vi.fn((callback: () => void) => callback()), create: vi.fn(), onClicked: { addListener: vi.fn() } },
@@ -81,12 +83,14 @@ it("backfills shortcut listeners on worker load, install and startup without a p
     tabs: { onActivated: { addListener: vi.fn() }, onUpdated: { addListener: vi.fn() }, query: vi.fn(async () => [{ id: 7 }, { id: 8 }]) },
     scripting: { executeScript: inject },
     storage: {
-      onChanged: { addListener: (listener: typeof change) => { change = listener } },
+      onChanged: { addListener: (listener: StorageListener) => { storageListeners.push(listener) } },
       local: { get: async () => ({ installedFeatures: ["blackAndWhite"] }) },
     },
   })
   await import("./background")
-  expect(chrome.contextMenus.create).toHaveBeenCalledWith({ id: "zed-save-text", title: "Save text to Zed", contexts: ["selection"] })
+  expect(chrome.contextMenus.create).toHaveBeenCalledWith({ id: "zed-save-text", title: "احفظ النص في Zed", contexts: ["selection"] })
+  change({ interfaceLanguage: { newValue: "en" } }, "local")
+  await vi.waitFor(() => expect(chrome.contextMenus.create).toHaveBeenCalledWith({ id: "zed-save-text", title: "Save text to Zed", contexts: ["selection"] }))
   await vi.waitFor(() => expect(inject).toHaveBeenCalledTimes(2))
   inject.mockRejectedValueOnce(new Error("Protected page"))
   events.install()

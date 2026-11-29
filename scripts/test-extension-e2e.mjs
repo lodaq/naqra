@@ -76,6 +76,25 @@ async function run() {
       throw new Error(`Could not find extension ID in: ${listText}`);
     }
 
+    for (const [page, label] of [
+      ["site-blocked.html", "الموقع محظور"],
+      ["downloader-setup.html", "إعداد تنزيل الفيديو"],
+      ["screenshot-clipboard.html", "نسخ إلى الحافظة"],
+    ]) {
+      await client.callTool("navigate_page", { pageId: 1, url: `chrome-extension://${extensionId}/${page}` });
+      const result = parseTextContent(await client.callTool("evaluate_script", {
+        pageId: 1,
+        function: `async () => {
+          for (let attempt = 0; attempt < 50 && document.body.hidden; attempt++) {
+            await new Promise(resolve => setTimeout(resolve, 20));
+          }
+          return document.documentElement.lang === "ar" && document.documentElement.dir === "rtl"
+            && document.body.innerText.includes(${JSON.stringify(label)});
+        }`,
+      }));
+      record(`${page} renders in Arabic`, result.includes("true"), result);
+    }
+
     console.log("\n4. Triggering extension action & navigating popup...");
     await client.callTool("trigger_extension_action", { id: extensionId });
 
@@ -100,6 +119,38 @@ async function run() {
     }
 
     console.log("\n6. Inspecting Extension Popup snapshot...");
+    const languageResult = parseTextContent(await client.callTool("evaluate_script", {
+      pageId: 1,
+      function: `async () => {
+        const waitFor = async (condition) => {
+          for (let attempt = 0; attempt < 50 && !condition(); attempt++) {
+            await new Promise(resolve => setTimeout(resolve, 20));
+          }
+        };
+        const settings = (label) => document.querySelector('nav button[aria-label="' + label + '"]');
+        await waitFor(() => settings("الإعدادات"));
+        const arabic = document.documentElement.lang === "ar" && document.documentElement.dir === "rtl" && !!settings("الإعدادات");
+        settings("الإعدادات")?.click();
+        await waitFor(() => document.querySelector("select"));
+        const language = document.querySelector("select");
+        if (!language) return { arabic, switched: false };
+        language.value = "en";
+        language.dispatchEvent(new Event("change", { bubbles: true }));
+        await waitFor(() => settings("Settings"));
+        const stored = await chrome.storage.local.get("interfaceLanguage");
+        const switched = document.documentElement.dir === "ltr" && !!settings("Settings") && stored.interfaceLanguage === "en";
+        settings("Settings")?.click();
+        return { arabic, switched };
+      }`,
+    }));
+    record("Arabic and RTL are the fresh-install default", languageResult.includes('"arabic":true'), languageResult);
+    record("Language switch updates the popup and persists English", languageResult.includes('"switched":true'), languageResult);
+    await client.callTool("navigate_page", { pageId: 1, type: "reload" });
+    const languageReload = parseTextContent(await client.callTool("evaluate_script", {
+      pageId: 1,
+      function: '() => document.documentElement.lang + ":" + document.documentElement.dir',
+    }));
+    record("English survives reload", languageReload.includes("en:ltr"), languageReload);
     let snapshotRes = await client.callTool("take_snapshot", { pageId: 1 });
     let snapshotText = parseTextContent(snapshotRes);
 
@@ -183,7 +234,7 @@ async function run() {
     record("Feature description appears inside the opened tool", pwGenText.includes('"descriptionVisible":true'));
 
     for (const { tab, name, matches, delay } of [
-      { tab: "Other extensions", name: "Other extensions tab brave://extensions button present", matches: text => text.includes("brave://extensions"), delay: 200 },
+      { tab: "Extensions", name: "Extensions tab brave://extensions button present", matches: text => text.includes("brave://extensions"), delay: 200 },
       { tab: "YouTube", name: "Switch to YouTube tab", matches: text => text.includes('heading "YouTube"') && text.includes("Focus mode") && text.includes("Hide thumbnail timestamps") && text.includes("Hide all timestamps"), delay: 200 },
       { tab: "Settings", name: "Switch to Settings tab & verify Export/Import", matches: text => text.includes("Export") && text.includes("Import") && text.includes("Reset to defaults"), delay: 600 },
     ]) {
@@ -298,7 +349,7 @@ async function run() {
       return (await chrome.storage.local.get('keyboardShortcuts')).keyboardShortcuts.action2 === 'Cmd+K';
     }`));
     await client.callTool("press_key", { pageId: 1, key: "2" });
-    record("2 opens Other extensions with an existing shortcut map", await popupEvaluate('() => document.querySelector("h1").textContent === "Other extensions" && document.querySelector(\'[aria-keyshortcuts="2"]\').textContent.includes("Other extensions")'));
+    record("2 opens Extensions with an existing shortcut map", await popupEvaluate('() => document.querySelector("h1").textContent === "Extensions" && document.querySelector(\'[aria-keyshortcuts="2"]\').textContent.includes("Extensions")'));
     await client.callTool("press_key", { pageId: 1, key: "s" });
     record("S opens Settings with an existing shortcut map", await popupEvaluate('() => document.querySelector("h1").textContent === "Settings" && document.querySelector(\'[aria-label="Settings"]\').getAttribute("aria-keyshortcuts") === "S"'));
     await popupEvaluate(`async () => {

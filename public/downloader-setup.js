@@ -1,3 +1,4 @@
+import { t } from "./page-language.js"
 import setup from "./downloader-setup-data.js"
 
 const status = document.querySelector("#copy-status")
@@ -15,10 +16,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Downloader registration failed.' }
       : `sh -c '${shellScript.replaceAll("'", "'\\''")}' zed-downloader-setup`
     try {
       await navigator.clipboard.writeText(command)
-      status.textContent = "Setup command copied."
+      status.textContent = t("Setup command copied.")
       field.hidden = true
     } catch {
-      status.textContent = "Clipboard unavailable. Copy the command from the field below."
+      status.textContent = t("Clipboard unavailable. Copy the command from the field below.")
       field.value = command
       field.hidden = false
       field.focus()

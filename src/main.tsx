@@ -4,6 +4,26 @@ import App from './App.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary.tsx'
 import './main.css'
 import { fitPopup } from './lib/popupLayout'
+import { readBootState, updateBootState } from './lib/bootCache'
+import { applyLanguage, DEFAULT_LANGUAGE, observeLanguage } from './i18n/language'
+import { setLanguage } from './i18n/messages'
+import { useLanguage } from './i18n/useLanguage'
+
+function updateLanguage(language = DEFAULT_LANGUAGE) {
+  applyLanguage(document.documentElement, language)
+  setLanguage(language)
+}
+
+updateLanguage(readBootState().language)
+observeLanguage(language => {
+  updateLanguage(language)
+  updateBootState({ language })
+})
+
+function Popup() {
+  useLanguage()
+  return <ErrorBoundary><App /></ErrorBoundary>
+}
 
 window.addEventListener('resize', () => setTimeout(fitPopup, 100))
 
@@ -27,9 +47,7 @@ void startPopup().catch(() => { /* Retain the 200px fallback if window bounds ar
   setTimeout(fitPopup, 100)
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-      <ErrorBoundary>
-        <App />
-      </ErrorBoundary>
+      <Popup />
     </React.StrictMode>,
   )
 })

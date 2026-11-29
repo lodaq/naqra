@@ -48,7 +48,7 @@ it("renders every inspection detail as text and removes listeners when disabled"
       removeEventListener: (type: string) => listeners.delete(type),
     },
     chrome: { runtime: { getURL: (path: string) => path }, storage: {
-      local: { get: async () => ({ inspectMode: "on" }), set },
+      local: { get: async () => ({ inspectMode: "on", interfaceLanguage: "en" }), set },
       onChanged: { addListener: (callback: typeof changed) => { changed = callback }, removeListener },
     } },
   })

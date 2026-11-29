@@ -1,3 +1,4 @@
+import { translate } from "@/i18n/messages"
 import { readFileSync } from "node:fs"
 import { runInNewContext } from "node:vm"
 import { expect, it, vi } from "@/test/bun-test"
@@ -14,7 +15,9 @@ function setup() {
   const execCommand = vi.fn(() => true)
   const image = { contentWindow: { focus: vi.fn() }, contentDocument: { execCommand }, style: {}, setAttribute: vi.fn(), onload: () => {} }
   const append = vi.fn()
-  runInNewContext(script, {
+  runInNewContext(script.slice(script.indexOf("\n") + 1), {
+    t: (message: string, ...parts: (string | number)[]) => translate("en", message, ...parts),
+    localizeError: String,
     window: { addEventListener: (name: string, handler: typeof messages[string]) => { messages[name] = handler } },
     parent: owner,
     chrome: { runtime: { sendMessage } },

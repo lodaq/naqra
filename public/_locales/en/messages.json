@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Personalize web pages and control media playback, scrolling, and YouTube layout."
+  },
+  "popupCommand": {
+    "message": "Toggle the extension popup"
+  }
+}

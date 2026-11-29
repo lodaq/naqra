@@ -1,7 +1,11 @@
+import { setLanguage } from "@/i18n/messages"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { expect, it } from "@/test/bun-test"
+import { afterEach, beforeEach, expect, it } from "@/test/bun-test"
 import SiteLimiter from "./SiteLimiter"
+
+beforeEach(() => setLanguage("en"))
+afterEach(() => setLanguage("ar"))
 
 it("starts with ordinary timed blocking and leaves administrator protection explicitly opt-in", () => {
   const html = renderToStaticMarkup(createElement(SiteLimiter))

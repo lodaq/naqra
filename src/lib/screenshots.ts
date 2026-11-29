@@ -1,6 +1,9 @@
+import arabicMessages from "../i18n/ar.json"
+import { LANGUAGE_KEY, readLanguage } from "../i18n/language"
 import { openScreenshotEditor } from "./screenshotEditor"
 import { captureFullPage } from "./nativeScreenshot"
 import themeCss from "../theme.css?inline"
+import buttonsCss from "../design-system/buttons.css?raw"
 import scrollbarCss from "../scrollbar.css?inline"
 import { runScreenshot } from "../content/screenshot"
 import { SCREENSHOT_MODES, type ScreenshotMode } from "./screenshotModes"
@@ -22,10 +25,11 @@ export async function handleScreenshotMessage(
     if (tab?.id === undefined) throw new Error("No active tab is available")
     const key = `screenshot:${tab.id}`
     const token = crypto.randomUUID()
-    const { darkTheme = true } = await chrome.storage.local.get("darkTheme")
+    const { darkTheme = true, [LANGUAGE_KEY]: storedLanguage } = await chrome.storage.local.get(["darkTheme", LANGUAGE_KEY])
+    const language = readLanguage(storedLanguage)
     await chrome.storage.session.set({ [key]: { token } })
     try {
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: runScreenshot, args: [data.mode as ScreenshotMode, token, `@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url("${chrome.runtime.getURL("fonts/Inter.woff2")}") format("woff2")}` + themeCss.replace(/:root/g, ":root, :host").replace(/fonts\/Inter\.woff2/g, chrome.runtime.getURL("fonts/Inter.woff2")) + scrollbarCss, darkTheme !== false] })
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: runScreenshot, args: [data.mode as ScreenshotMode, token, `@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url("${chrome.runtime.getURL("fonts/Inter.woff2")}") format("woff2")}` + themeCss.replace(/:root/g, ":root, :host").replace(/fonts\/Inter\.woff2/g, chrome.runtime.getURL("fonts/Inter.woff2")) + buttonsCss + scrollbarCss, darkTheme !== false, language, language === "ar" ? arabicMessages : {}] })
     } catch {
       await chrome.storage.session.remove(key)
       throw new Error("This page does not allow screenshot selection or previews. Open a regular webpage and try again.")

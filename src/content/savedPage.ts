@@ -1,4 +1,7 @@
+import { applyLanguage, LANGUAGE_KEY, readLanguage } from "@/i18n/language"
+import { getLanguage, localizeError, setLanguage, t } from "@/i18n/messages"
 import tokens from "../design-system/tokens.css?raw"
+import buttons from "../design-system/buttons.css?raw"
 import saveIcon from "../design-system/save.svg?raw"
 import { COLLECTIONS_KEY, readCollections, readSaved, mediaUrl, SAVED_BUTTONS_KEY, SAVED_KEY, type SavedItem } from "../lib/saved"
 import { findMediaTargets, findLinkedInActionRow, isFacebookHost, isLinkedInHost, LINKEDIN_CARD } from "../lib/mediaTargets"
@@ -11,17 +14,19 @@ function installSaveButtons() {
   try { if (!chrome.runtime?.id) return } catch (error) { if (/extension context invalidated/i.test(String(error))) return; throw error }
   state.__zedSaveInstalled = true
   let items: SavedItem[] = [], dark = true, enabled = false, preferenceChanged = false, stopped = false
+  let languageChanged = false
   let timeout: number | undefined, interval: number | undefined, observer: MutationObserver | undefined
   const entries = new Map<HTMLElement, SaveEntry>()
 
   const render = () => {
     for (const entry of entries.values()) {
       entry.host.classList.toggle("dark", dark)
+      applyLanguage(entry.host, getLanguage())
       if (entry.busy) continue
       const saved = entry.url !== null && items.some(item => item.kind === "link" && mediaUrl(item.url) === entry.url)
-      entry.button.setAttribute("aria-label", saved ? "Remove from Zed" : "Save to Zed")
+      entry.button.setAttribute("aria-label", saved ? t("Remove from Zed") : t("Save to Zed"))
       entry.button.setAttribute("aria-pressed", String(saved))
-      entry.button.title = saved ? "Remove from Zed" : entry.url ? `Save ${entry.url} to Zed` : "Save this post to Zed"
+      entry.button.title = saved ? t("Remove from Zed") : entry.url ? t("Save {0} to Zed", entry.url) : t("Save this post to Zed")
       entry.button.disabled = false
     }
   }
@@ -86,33 +91,29 @@ function installSaveButtons() {
       if (actions) host.setAttribute("data-zed-post-action", "")
       const shadow = host.attachShadow({ mode: "closed" })
       const style = document.createElement("style")
-      style.textContent = tokens.replace(/:root/g, ":host") + `:host { all: initial; position: absolute !important; top: var(--zed-space-3); right: var(--zed-space-3); z-index: 2147483647; animation: none !important; transition: none !important; }
+      style.textContent = tokens.replace(/:root/g, ":host") + buttons + `:host { all: initial; position: absolute !important; top: var(--zed-space-3); right: var(--zed-space-3); z-index: 2147483647; animation: none !important; transition: none !important; }
         :host([data-zed-post]) { position: relative !important; display: block; top: auto; right: auto; padding: var(--zed-space-3); }
         :host([data-zed-post-inline]) { display: inline-flex; vertical-align: middle; }
         :host([data-zed-post-action]) { display: inline-flex; flex: 0 0 auto; align-self: center; padding: 0 var(--zed-space-1); }
         :host([hidden]) { display: none !important; }
         *, *::before, *::after { box-sizing: border-box; animation: none !important; transition: none !important; }
-        button { display: inline-flex; align-items: center; justify-content: center; background: var(--zed-surface-raised); color: var(--zed-text); border: 1px solid var(--zed-border); border-radius: var(--zed-radius-md); height: var(--zed-h-compact); width: var(--zed-h-compact); padding: 0; cursor: pointer; }
-        button:hover:not(:disabled) { background: var(--zed-surface-hover); border-color: var(--zed-border-strong); }
-        .save-button { width: var(--zed-h-save); height: var(--zed-h-save); border: 0; border-radius: var(--zed-radius-pill); background: transparent; }
-        .save-button[aria-pressed="true"] svg { fill: currentColor; }
-        button:disabled { opacity: .5; cursor: default; }
-        button:focus-visible { outline: 2px solid var(--zed-accent); outline-offset: 2px; }
+        .zed-icon-button[aria-pressed="true"] svg { fill: currentColor; }
         label:not([hidden]) { display: flex; flex-direction: column; gap: var(--zed-space-2); padding: var(--zed-space-3); background: var(--zed-bg); color: var(--zed-text); border: 1px solid var(--zed-border); border-radius: var(--zed-radius-md); font: var(--zed-fs-sm) var(--zed-font); }
         select { background: var(--zed-bg); color: var(--zed-text); font: inherit; max-width: 100%; }
-        select:focus-visible { outline: 2px solid var(--zed-accent); }
-        label button { width: auto; padding: var(--zed-space-2); }`
+        select:focus-visible { outline: 2px solid var(--zed-accent); }`
       const button = document.createElement("button")
-      button.type = "button"; button.className = "save-button"; button.innerHTML = saveIcon
-      button.setAttribute("aria-live", "polite"); button.title = url ? `Save ${url} to Zed` : "Save this post to Zed"
+      button.type = "button"; button.className = "zed-icon-button"; button.innerHTML = saveIcon
+      button.setAttribute("aria-live", "polite"); button.title = url ? t("Save {0} to Zed", url) : t("Save this post to Zed")
       const picker = document.createElement("label")
-      picker.hidden = true; picker.textContent = "Saved in Library · Move to collection "
+      const pickerLabel = document.createElement("span")
+      pickerLabel.textContent = t("Saved in Library · Move to collection ")
+      picker.hidden = true
       const select = document.createElement("select")
-      select.setAttribute("aria-label", "Move to collection")
+      select.setAttribute("aria-label", t("Move to collection"))
       const status = document.createElement("span")
       status.setAttribute("role", "status")
       const done = document.createElement("button")
-      done.type = "button"; done.textContent = "Done"
+      done.type = "button"; done.className = "zed-btn"; done.textContent = t("Done")
       done.addEventListener("click", event => { event.stopPropagation(); picker.hidden = true; button.focus() })
       picker.addEventListener("click", event => event.stopPropagation())
       picker.addEventListener("keydown", event => { event.stopPropagation(); if (event.key === "Escape") { picker.hidden = true; button.focus() } })
@@ -122,12 +123,12 @@ function installSaveButtons() {
         select.disabled = true
         try {
           const result = await chrome.runtime.sendMessage({ type: "saved:move", id: item.id, collection: select.value })
-          if (!result?.ok) throw new Error(result?.error || "Move failed")
-          status.textContent = "Collection updated"
-        } catch (error) { status.textContent = String(error); select.value = item.collection || "" }
+          if (!result?.ok) throw new Error(result?.error || t("Move failed"))
+          status.textContent = t("Collection updated")
+        } catch (error) { status.textContent = localizeError(error); select.value = item.collection || "" }
         finally { select.disabled = false }
       })
-      picker.append(select, done, status)
+      picker.append(pickerLabel, select, done, status)
       shadow.append(style, button, picker)
       const previousPosition = !post && getComputedStyle(target).position === "static" ? target.style.position : null
       if (previousPosition !== null) target.style.position = "relative"
@@ -140,7 +141,7 @@ function installSaveButtons() {
       button.addEventListener("click", async (event) => {
         event.preventDefault(); event.stopPropagation()
         if (!contextAvailable()) return
-        entry.busy = true; button.disabled = true; button.setAttribute("aria-label", "Updating…"); button.title = "Updating…"
+        entry.busy = true; button.disabled = true; button.setAttribute("aria-label", t("Updating…")); button.title = t("Updating…")
         try {
           if (!url) {
             for (const link of target.querySelectorAll('a[href]')) link.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))
@@ -148,38 +149,53 @@ function installSaveButtons() {
           }
           const resolvedUrl = findMediaTargets(document, location.href).get(target)
           if (!resolvedUrl) throw new Error("Post link unavailable. Open the post and try again.")
-          entry.url = resolvedUrl; button.title = `Save ${resolvedUrl} to Zed`
+          entry.url = resolvedUrl; button.title = t("Save {0} to Zed", resolvedUrl)
           const saved = items.find(i => i.kind === "link" && mediaUrl(i.url) === resolvedUrl)
           const result = await chrome.runtime.sendMessage(saved ? { type: "saved:remove", id: saved.id } : { type: "saved:add", url: resolvedUrl })
-          if (!result?.ok) throw new Error(result?.error || "Save failed")
+          if (!result?.ok) throw new Error(result?.error || t("Save failed"))
           items = readSaved((await chrome.storage.local.get(SAVED_KEY))[SAVED_KEY])
           picker.hidden = true
           if (!saved) {
             const stored = await chrome.storage.local.get(COLLECTIONS_KEY)
             select.replaceChildren(...["", ...readCollections(stored[COLLECTIONS_KEY])].map(name => {
-              const option = document.createElement("option"); option.value = name; option.textContent = name || "All items"; return option
+              const option = document.createElement("option"); option.value = name; option.textContent = name || t("All items"); return option
             }))
-            status.textContent = select.options.length === 1 ? "Create collections in Zed’s Library tab." : ""
+            status.textContent = select.options.length === 1 ? t("Create collections in Zed’s Library tab.") : ""
             picker.hidden = false
           }
           entry.busy = false; render()
         } catch (error) {
-          button.title = error instanceof Error ? error.message : "Save failed"
-          entry.busy = false; button.disabled = false; button.setAttribute("aria-label", `Update failed — retry. ${button.title}`)
+          button.title = localizeError(error instanceof Error ? error.message : "Save failed")
+          entry.busy = false; button.disabled = false; button.setAttribute("aria-label", t("Update failed — retry. {0}", button.title))
         }
       })
     }
     render()
     for (const entry of entries.values()) raiseAbovePlayer(entry)
   }
-  chrome.storage.local.get([SAVED_KEY, "darkTheme", SAVED_BUTTONS_KEY]).then(result => {
+  chrome.storage.local.get([SAVED_KEY, "darkTheme", SAVED_BUTTONS_KEY, LANGUAGE_KEY]).then(result => {
     items = readSaved(result[SAVED_KEY]); dark = result.darkTheme !== false
+    if (!languageChanged) setLanguage(readLanguage(result[LANGUAGE_KEY]))
     if (!preferenceChanged) enabled = result[SAVED_BUTTONS_KEY] !== false
     scan()
   }).catch(console.error)
   const onStorageChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
     if (area !== "local") return
     if (changes[SAVED_BUTTONS_KEY]) { preferenceChanged = true; enabled = changes[SAVED_BUTTONS_KEY].newValue !== false; scan() }
+    if (changes[LANGUAGE_KEY]) {
+      languageChanged = true
+      setLanguage(readLanguage(changes[LANGUAGE_KEY].newValue))
+      for (const { host } of entries.values()) {
+        const picker = host.shadowRoot?.querySelector("label")
+        const label = picker?.firstElementChild
+        if (label) label.textContent = t("Saved in Library · Move to collection ")
+        picker?.querySelector("select")?.setAttribute("aria-label", t("Move to collection"))
+        const done = picker?.querySelector("button")
+        if (done) done.textContent = t("Done")
+        const all = picker?.querySelector('option[value=""]')
+        if (all) all.textContent = t("All items")
+      }
+    }
     if (changes.darkTheme) dark = changes.darkTheme.newValue !== false
     if (changes[SAVED_KEY]) items = readSaved(changes[SAVED_KEY].newValue)
     render()

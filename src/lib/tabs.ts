@@ -3,7 +3,7 @@ export type TabId = (typeof TAB_IDS)[number]
 
 export const TAB_LABELS: Record<TabId, string> = {
   Misc: "Tools",
-  Extensions: "Other extensions",
+  Extensions: "Extensions",
   YouTube: "YouTube",
   Links: "Read later",
   Saved: "Library",

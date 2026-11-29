@@ -1,3 +1,4 @@
+import { t } from "@/i18n/messages"
 import { SwitchRow } from "@/design-system/components"
 import { toast } from "@/components/ui/use-toast"
 import { useStoredValue } from "@/lib/useStoredValue"
@@ -7,8 +8,8 @@ export default function BlackAndWhiteSection() {
   return (
     <section className="zed-stack">
       <SwitchRow
-        label="Grayscale"
-        description="Show all websites in grayscale."
+        label={t("Grayscale")}
+        description={t("Show all websites in grayscale.")}
         checked={blackAndWhite}
         onChange={(enabled) =>
           void setBlackAndWhite(enabled).catch((error) =>

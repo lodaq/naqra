@@ -140,7 +140,7 @@ it.each([false, true])("mounts icon-only LinkedIn controls (saved: %s) and remov
   expect(button.innerHTML).toContain('<svg')
   expect(button.innerHTML).toContain('aria-hidden="true"')
   expect(button.textContent).toBe("")
-  expect(button.setAttribute).toHaveBeenCalledWith("aria-label", saved ? "Remove from Zed" : "Save to Zed")
+  expect(button.setAttribute).toHaveBeenCalledWith("aria-label", saved ? "أزل من Zed" : "احفظ في Zed")
   expect(button.setAttribute).toHaveBeenCalledWith("aria-pressed", String(saved))
   const icon = button.innerHTML
   await buttonCallbacks.click({ preventDefault: vi.fn(), stopPropagation: vi.fn() })
@@ -148,8 +148,8 @@ it.each([false, true])("mounts icon-only LinkedIn controls (saved: %s) and remov
   expect(button.innerHTML).toBe(icon)
   expect(button.textContent).toBe("")
   expect(button.disabled).toBe(false)
-  expect(button.title).toBe("Save failed")
-  expect(button.setAttribute).toHaveBeenCalledWith("aria-label", "Update failed — retry. Save failed")
+  expect(button.title).toBe("تعذّر الحفظ")
+  expect(button.setAttribute).toHaveBeenCalledWith("aria-label", "تعذّر التحديث. أعد المحاولة. \u2068تعذّر الحفظ\u2069")
   runtime.id = undefined
   callbacks.scroll()
   expect(disconnect).toHaveBeenCalledOnce()

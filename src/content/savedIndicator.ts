@@ -1,3 +1,5 @@
+import { applyLanguage, observeLanguage } from "@/i18n/language"
+import { translate } from "@/i18n/messages"
 import tokens from "../design-system/tokens.css?raw"
 import type { SavedLink } from "../lib/links"
 
@@ -14,7 +16,10 @@ export function installSavedIndicator() {
   `
   const label = document.createElement("span")
   label.setAttribute("role", "status")
-  label.textContent = "✓ Saved in Zed"
+  observeLanguage(language => {
+    applyLanguage(host, language)
+    label.textContent = translate(language, "✓ Saved in Zed")
+  })
   shadow.append(style, label)
   let links: SavedLink[] = []
   let acceptInitialRead = true

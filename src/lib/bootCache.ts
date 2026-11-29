@@ -1,6 +1,8 @@
 import { readSetting, type MiscSectionId } from "./settings"
+import { LANGUAGE_KEY, type Language } from "@/i18n/language"
 
 type BootState = {
+  language?: Language
   location?: { tab: string; detail: string | null; settings: boolean }
   dark?: boolean
   order?: readonly MiscSectionId[]
@@ -24,6 +26,7 @@ export function readBootState(): BootState {
     const value = record as Record<string, unknown>
     const positions = value.scrollPositions
     memoryBootCache = {
+      language: readSetting(LANGUAGE_KEY, value.language, memoryBootCache.language),
       location: readSetting("popupLocation", value.location, memoryBootCache.location),
       dark: readSetting("darkTheme", value.dark, memoryBootCache.dark),
       order: readSetting("miscSectionOrder", value.order, memoryBootCache.order),

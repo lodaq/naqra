@@ -20,6 +20,8 @@ describe("clip utilities", () => {
     expect(formatTimeForFile(3661)).toBe("1-01-01")
 
     expect(parseTime("1:05")).toBe(65)
+    expect(parseTime("١:٠٥")).toBe(65)
+    expect(parseTime("۱:۰۵")).toBe(65)
     expect(parseTime("12:00")).toBe(720)
     expect(parseTime("1:01:01")).toBe(3661)
     expect(parseTime("1:65")).toBeNull()

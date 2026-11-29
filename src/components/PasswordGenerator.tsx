@@ -1,3 +1,4 @@
+import { localizeError, t } from "@/i18n/messages"
 import { useState } from "react"
 import { Icon } from "@/design-system/Icon"
 import { Button } from "@/components/ui/button"
@@ -31,9 +32,9 @@ export default function PasswordGenerator({ initialOptions=DEFAULT_PASSWORD_OPTI
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(password)
-      toast({ title: "Password copied" })
+      toast({ title: t("Password copied") })
     } catch {
-      toast({ title: "Could not copy password", description: "Select the password and copy it manually.", variant: "destructive" })
+      toast({ title: t("Could not copy password"), description: t("Select the password and copy it manually."), variant: "destructive" })
     }
   }
 
@@ -41,26 +42,26 @@ export default function PasswordGenerator({ initialOptions=DEFAULT_PASSWORD_OPTI
     <section className="zed-stack">
       <div className="flex items-center gap-2">
         <input
-          aria-label="Generated password"
-          className="zed-input zed-password flex-1 min-w-0"
+          aria-label={t("Generated password")}
+          className="zed-input zed-password flex-1 min-w-0" dir="ltr"
           value={password}
-          placeholder="Choose character types"
+          placeholder={t("Choose character types")}
           readOnly
-          autoComplete="off"
-          autoCapitalize="off"
+          autoComplete={"off"}
+          autoCapitalize={"off"}
           spellCheck={false}
         />
-        <Button variant="outline" size="icon" onClick={() => update({})} aria-label="Generate new password">
+        <Button variant="outline" size="icon" onClick={() => update({})} aria-label={t("Generate new password")}>
           <Icon name="reload"/>
         </Button>
-        <Button variant="default" className="zed-password-copy" disabled={!password} onClick={copy}>Copy</Button>
+        <Button variant="default" disabled={!password} onClick={copy}>{t("Copy")}</Button>
       </div>
 
-      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-xs text-destructive">{localizeError(error)}</p>}
 
       <Card><div className="space-y-1.5">
         <div className="flex items-center justify-between text-xs">
-          <span>Length <strong>{options.length}</strong></span>
+          <span>{t("Length")} <strong>{options.length}</strong></span>
           <span className="text-muted-foreground">{PASSWORD_MIN_LENGTH}–{PASSWORD_MAX_LENGTH}</span>
         </div>
         <input
@@ -69,13 +70,13 @@ export default function PasswordGenerator({ initialOptions=DEFAULT_PASSWORD_OPTI
           max={PASSWORD_MAX_LENGTH}
           value={options.length}
           onChange={(event) => update({ length: Number(event.target.value) })}
-          aria-label="Password length"
+          aria-label={t("Password length")}
           className="w-full cursor-pointer accent-primary"
         />
       </div>
 
       </Card><div className="zed-grid pt-1">
-        {CHARACTER_OPTIONS.map(([key,label,hint])=><CheckboxTile key={key} label={label} hint={hint} checked={options[key]} onChange={checked=>update({[key]:checked})}/>)}
+        {CHARACTER_OPTIONS.map(([key,label,hint])=><CheckboxTile key={key} label={t(label)} hint={hint} checked={options[key]} onChange={checked=>update({[key]:checked})}/>)}
       </div>
     </section>
   )

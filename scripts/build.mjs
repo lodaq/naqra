@@ -87,7 +87,8 @@ async function emitStaticAssets() {
   const fontFace = '@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url("fonts/Inter.woff2") format("woff2")}\n'
   const tokens = (await readFile(join(root, "src/design-system/tokens.css"), "utf8")).replaceAll(":root", ":root, :host")
   const theme = (await readFile(join(root, "src/theme.css"), "utf8")).replace(/@import[^;]+;/g, "")
-  await writeFile(join(dist, "theme.css"), fontFace + tokens + theme)
+  const buttons = await readFile(join(root, "src/design-system/buttons.css"), "utf8")
+  await writeFile(join(dist, "theme.css"), fontFace + tokens + theme + buttons)
   await writeFile(join(dist, "scrollbar.css"), await readFile(join(root, "src/scrollbar.css"), "utf8"))
   await writeFile(join(dist, "downloader-setup.css"), await readFile(join(root, "src/design-system/downloader-setup.css"), "utf8"))
 
@@ -155,6 +156,16 @@ async function buildOnce() {
     })
     if (!result.success) throw new AggregateError(result.logs, `${output} build failed`)
   }
+
+  const pageLanguage = await Bun.build({
+    entrypoints: [join(root, "src/i18n/page.ts")],
+    outdir: dist,
+    target: "browser",
+    format: "esm",
+    minify: true,
+    naming: { entry: "page-language.js" },
+  })
+  if (!pageLanguage.success) throw new AggregateError(pageLanguage.logs, "Extension page localization build failed")
 
   await emitStaticAssets()
   console.log("Built extension into dist/")

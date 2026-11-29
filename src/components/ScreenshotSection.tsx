@@ -1,3 +1,4 @@
+import { localizeError, t } from "@/i18n/messages"
 import { Icon } from "@/design-system/Icon"
 import { Button } from "./ui/button"
 import { useState } from "react"
@@ -13,7 +14,7 @@ export default function ScreenshotSection() {
     setError("")
     try {
       const result = await chrome.runtime.sendMessage({ type: "screenshot:start", mode })
-      if (!result?.ok) throw new Error(result?.error || "Could not start screenshot")
+      if (!result?.ok) throw new Error(result?.error || t("Could not start screenshot"))
       window.close()
     } catch (error) {
       setError(error instanceof Error ? error.message : String(error))
@@ -27,10 +28,10 @@ export default function ScreenshotSection() {
           <Button variant="outline" key={mode} type="button" disabled={busy} onClick={() => void start(mode)}
             className="zed-capture">
             <span className="zed-well"><Icon name={mode} size={26}/></span>
-            {labels[mode]}
+            {t(labels[mode])}
           </Button>
         ))}
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="text-sm text-destructive">{localizeError(error)}</p>}
       </div>
     </section>
   )

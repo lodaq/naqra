@@ -1,4 +1,10 @@
 (function () {
+  const LANGUAGE_KEY = "interfaceLanguage";
+  const readLanguage = (value) => value === "en" ? "en" : "ar";
+  function applyLanguage(element, language) {
+    element.lang = language;
+    element.dir = language === "ar" ? "rtl" : "ltr";
+  }
   const CLEANUP_KEY = "__zedInspectModeCleanup";
 
   const prev = window[CLEANUP_KEY];
@@ -7,7 +13,7 @@
     delete window[CLEANUP_KEY];
   }
 
-  return chrome.storage.local.get(["inspectMode", "darkTheme"]).then((r) => {
+  return chrome.storage.local.get(["inspectMode", "darkTheme", LANGUAGE_KEY]).then((r) => {
     const on = String(r?.inspectMode).toLowerCase() === "on";
     if (!on) return;
 
@@ -41,6 +47,28 @@
     document.documentElement.appendChild(overlay);
     const box = shadow.querySelector(".box");
     const panel = shadow.querySelector(".panel");
+    let language = readLanguage(r[LANGUAGE_KEY]);
+    applyLanguage(panel, language);
+    const labels = {
+      "Box model": "نموذج الصندوق",
+      "Visual": "المظهر",
+      "Layout & type": "التخطيط والخط",
+      "position": "الموضع",
+      "size": "الحجم",
+      "margin": "الهامش",
+      "padding": "الحشو",
+      "border": "الحدود",
+      "box-sizing": "حساب الحجم",
+      "color": "اللون",
+      "background": "الخلفية",
+      "opacity": "العتامة",
+      "border-color": "لون الحدود",
+      "display": "العرض",
+      "font": "الخط",
+      "line-height": "ارتفاع السطر",
+      "z-index": "ترتيب الطبقات"
+    };
+    const t = (key) => language === "ar" ? labels[key] ?? key : key;
 
     function formatPixels(value) {
       return `${Number.parseFloat(value).toFixed(1)}px`;
@@ -52,7 +80,8 @@
       for (const [className, text] of [["key", key], ["value", value]]) {
         const span = document.createElement("span");
         span.className = className;
-        span.textContent = text;
+        span.textContent = className === "key" ? t(text) : text;
+        if (className === "value") span.dir = "ltr";
         row.appendChild(span);
       }
       parent.appendChild(row);
@@ -70,6 +99,7 @@
       panel.replaceChildren();
       const title = document.createElement("div");
       title.className = "title";
+      title.dir = "ltr";
       title.textContent = `<${element.tagName.toLowerCase()}>`;
       if (element.id) title.textContent += ` #${element.id}`;
       if (element.classList.length) title.textContent += ` .${Array.from(element.classList).slice(0, 3).join(".")}`;
@@ -85,7 +115,7 @@
       ]) {
         const section = document.createElement("div");
         section.className = "section";
-        section.textContent = heading;
+        section.textContent = t(heading);
         for (const [key, value] of rows) addRow(section, key, value);
         panel.appendChild(section);
       }
@@ -131,7 +161,13 @@
     }
 
     function onStorage(changes, area) {
-      if (area !== "local" || !changes.inspectMode) return;
+      if (area !== "local") return;
+      if (changes[LANGUAGE_KEY]) {
+        language = readLanguage(changes[LANGUAGE_KEY].newValue);
+        applyLanguage(panel, language);
+        clearDetails();
+      }
+      if (!changes.inspectMode) return;
       const v = changes.inspectMode.newValue;
       if (String(v).toLowerCase() !== "on") {
         cleanup();

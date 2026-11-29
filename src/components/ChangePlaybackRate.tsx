@@ -1,3 +1,4 @@
+import { t } from "@/i18n/messages"
 import { Button } from "./ui/button"
 import { Card } from "@/design-system/components"
 import { Icon } from "@/design-system/Icon"
@@ -7,9 +8,9 @@ import { sendPageAction } from "@/lib/withActiveTab"
 export default function ChangePlaybackRate() {
   const [stored] = useStoredValue<string | number>("speed", "1")
   const speed = nearestPreset(Number(stored))
-  const apply = (value: number) => void sendPageAction("playbackRateApply", "Playback speed updated", value)
+  const apply = (value: number) => void sendPageAction("playbackRateApply", t("Playback speed updated"), value)
   return <section className="zed-stack">
-    <Card><div className="zed-stack"><div className="flex items-center gap-5"><Button size="icon" aria-label="Slower" disabled={speed <= PLAYBACK_MIN} onClick={() => void sendPageAction("playbackSlower")}><Icon name="minus" size={22} /></Button><output className="zed-speed">{speed}×</output><Button size="icon" aria-label="Faster" disabled={speed >= PLAYBACK_MAX} onClick={() => void sendPageAction("playbackFaster")}><Icon name="plus" size={22} /></Button></div><input type="range" min={PLAYBACK_MIN} max={PLAYBACK_MAX} step="0.1" aria-label="Playback speed" value={speed} onChange={event => apply(Number(event.target.value))} /></div></Card>
-    <div className="zed-grid">{[1, 2].map(value => <Button key={value} aria-pressed={value === speed} variant={value === speed ? "default" : "outline"} onClick={() => apply(value)}>{value === 1 ? "1× Normal" : "2×"}</Button>)}</div>
+    <Card><div className="zed-stack"><div className="flex items-center gap-5"><Button size="icon" aria-label={t("Slower")} disabled={speed <= PLAYBACK_MIN} onClick={() => void sendPageAction("playbackSlower")}><Icon name="minus" size={22} /></Button><output className="zed-speed" dir="ltr">{speed}×</output><Button size="icon" aria-label={t("Faster")} disabled={speed >= PLAYBACK_MAX} onClick={() => void sendPageAction("playbackFaster")}><Icon name="plus" size={22} /></Button></div><input type="range" min={PLAYBACK_MIN} max={PLAYBACK_MAX} step="0.1" aria-label={t("Playback speed")} value={speed} onChange={event => apply(Number(event.target.value))} /></div></Card>
+    <div className="zed-grid">{[1, 2].map(value => <Button key={value} aria-pressed={value === speed} variant={value === speed ? "default" : "outline"} onClick={() => apply(value)}>{value === 1 ? t("1× Normal") : "2×"}</Button>)}</div>
   </section>
 }

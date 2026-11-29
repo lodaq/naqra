@@ -1,6 +1,7 @@
+import { setLanguage } from "@/i18n/messages"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { afterEach, describe, expect, it, vi } from "@/test/bun-test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "@/test/bun-test"
 import { TimelineTrimmer } from "@/design-system/components"
 import VideoDownloader from "./VideoDownloader"
 import type { DownloadMedia, DownloaderState } from "@/lib/downloader"
@@ -19,7 +20,9 @@ const sampleMedia: DownloadMedia = {
   ],
 }
 
+beforeEach(() => setLanguage("en"))
 afterEach(() => {
+  setLanguage("ar")
   vi.unstubAllGlobals()
 })
 

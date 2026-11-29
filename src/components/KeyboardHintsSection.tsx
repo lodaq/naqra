@@ -1,3 +1,4 @@
+import { t } from "@/i18n/messages"
 import { ChoiceGroup } from "@/design-system/components"
 import { toast } from "@/components/ui/use-toast"
 import { DEFAULT_HINT_MODE, HINT_MODES, type HintMode } from "@/lib/clickHints"
@@ -8,13 +9,13 @@ export default function KeyboardHintsSection() {
   return (
     <section className="zed-stack">
       <ChoiceGroup
-        label="Shortcut hints"
+        label={t("Shortcut hints")}
         value={hintMode}
         options={HINT_MODES}
         onChange={(mode) =>
           void setHintMode(mode).catch((error) =>
             toast({
-              title: "Could not save shortcut hints",
+              title: t("Could not save shortcut hints"),
               description: String(error),
               variant: "destructive",
             })
