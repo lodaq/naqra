@@ -1,4 +1,4 @@
-# Extension Zed
+# Naqra
 
 - All UI uses `src/design-system/`; follow DESIGN_SYSTEM.md. No raw colors, radii, or font sizes outside tokens.css.
 - Keep Manifest V3 behavior, validate messages and imported settings, and retain error handling and cleanup for page modifications.

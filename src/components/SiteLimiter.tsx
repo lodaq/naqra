@@ -30,7 +30,7 @@ export default function SiteLimiter() {
       if (!result?.ok) throw new Error(result?.error || "Administrator service is unavailable")
       setSystemRules(result.rules)
       setSystem(true)
-      setSystemStatus(t("System blocker connected. New rules use system protection by default and remain enforced when Zed is disabled."))
+      setSystemStatus(t("System blocker connected. New rules use system protection by default and remain enforced when Naqra is disabled."))
     }).catch(error => {
       setSystemStatus(String(error).replace(/^(Error:\s*)+/, ""))
       void chrome.storage.local.get(SYSTEM_LIMITER_VIEW).then(stored => setSystemRules((stored[SYSTEM_LIMITER_VIEW] ?? []) as SystemSiteLimit[])).catch(() => {})
@@ -74,7 +74,7 @@ export default function SiteLimiter() {
           <p className="zed-helper">{t("Optional. Ordinary timed blocks work without administrator setup.")}</p>
           <p className="zed-helper" role="status">{localizeError(systemStatus)}</p>
       <label><input name="system" type="checkbox" checked={system} onChange={e => setSystem(e.target.checked)} /> {t("System protection for this new rule")}</label>
-      <p className="zed-helper">{system ? t("Requires the installed system blocker. Missing foreground reports for 75 seconds, including closing the browser or sleeping, blocks daily sites until midnight UTC. Changing this choice cannot change existing rules.") : t("Browser-only protection stops if Zed is disabled. Existing system rules remain enforced.")}</p>
+      <p className="zed-helper">{system ? t("Requires the installed system blocker. Missing foreground reports for 75 seconds, including closing the browser or sleeping, blocks daily sites until midnight UTC. Changing this choice cannot change existing rules.") : t("Browser-only protection stops if Naqra is disabled. Existing system rules remain enforced.")}</p>
         </div>
       </details>
       <Button type="submit" disabled={busy}>{busy ? t("Starting…") : mode === "block" ? t("Block website") : t("Start daily limit")}</Button>

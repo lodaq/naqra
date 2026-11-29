@@ -23,7 +23,7 @@ export default function ShortcutsTab() {
   const cancel = () => { setRecording(null); setError("") }
   const save = (id: string, combo: string) => void setCombos({ ...combos, [id]: combo }).catch(() => toast({ title: t("Could not save shortcut"), variant: "destructive" }))
   return <section className="zed-stack zed-root">
-    <div className="zed-helper-row"><span className="zed-helper">{t("Edit shortcuts here. Popup shortcuts work while Zed is open, outside text fields and dialogs. Page shortcuts also work on websites, including text fields. Browser-protected pages block page shortcuts.")}</span><span className="zed-count">{t("{0} of {1} shortcuts set", visibleActions.filter(a => combos[a.id]).length, visibleActions.length)}</span></div>
+    <div className="zed-helper-row"><span className="zed-helper">{t("Edit shortcuts here. Popup shortcuts work while Naqra is open, outside text fields and dialogs. Page shortcuts also work on websites, including text fields. Browser-protected pages block page shortcuts.")}</span><span className="zed-count">{t("{0} of {1} shortcuts set", visibleActions.filter(a => combos[a.id]).length, visibleActions.length)}</span></div>
     <h2 className="zed-group">{t("Standard controls · Fixed")}</h2>
     <p className="zed-helper">{t("Standard controls: Tab / Shift+Tab move focus; Enter / Space activate controls; Escape closes dialogs or cancels recording. In hint mode, type the displayed label to click. With the F shortcut, hints follow the view as you scroll. Escape or clicking a control dismisses shortcut hints.")}</p>
     <h2 className="zed-group">{t("Capture and inspection · Fixed")}</h2>

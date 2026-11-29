@@ -18,7 +18,7 @@ export async function handleScreenshotMessage(
 ): Promise<Record<string, unknown>> {
   if (data.type === "screenshot:start") {
     if (sender.tab || sender.url !== chrome.runtime.getURL("index.html")) {
-      throw new Error("Start screenshots from the Zed popup")
+      throw new Error("Start screenshots from the Naqra popup")
     }
     if (!SCREENSHOT_MODES.includes(data.mode as ScreenshotMode)) throw new Error("Invalid capture mode")
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
@@ -64,7 +64,7 @@ export async function handleScreenshotMessage(
     return { ok: true }
   }
   if (data.type === "screenshot:full") {
-    if (!(await chrome.permissions.contains({ permissions: ["debugger"] }))) throw new Error("Reload Zed and accept its browser capture permission to use Full page")
+    if (!(await chrome.permissions.contains({ permissions: ["debugger"] }))) throw new Error("Reload Naqra and accept its browser capture permission to use Full page")
     const [active] = await chrome.tabs.query({ active: true, windowId: tab.windowId })
     if (active?.id !== tab.id) throw new Error("Keep the captured tab active until capture finishes")
     const image = await captureFullPage(tab.id!)

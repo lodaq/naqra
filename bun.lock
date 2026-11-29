@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "extension-zed",
+      "name": "naqra",
       "dependencies": {
         "@radix-ui/react-icons": "^1.3.2",
         "@radix-ui/react-switch": "^1.3.7",

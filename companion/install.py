@@ -64,7 +64,7 @@ def bundle(destination, extension_id, python, update_url, browser="chrome"):
             config["policy_path"] = "/etc/brave/policies/managed/extension-zed.json"
             config["browsers"] = ["/opt/brave-bin/brave", "/opt/brave.com/brave/brave"]
         (folder / "config.json").write_text(json.dumps(config, indent=2) + "\n")
-        native = {"name": HOST, "description": "Extension Zed administrator limiter", "path": config["launcher"], "type": "stdio", "allowed_origins": [f"chrome-extension://{extension_id}/"]}
+        native = {"name": HOST, "description": "Naqra administrator limiter", "path": config["launcher"], "type": "stdio", "allowed_origins": [f"chrome-extension://{extension_id}/"]}
         (folder / f"{HOST}.json").write_text(json.dumps(native, indent=2) + "\n")
         (folder / "policies.json").write_text(json.dumps(policies, indent=2) + "\n")
         if platform != "windows":
@@ -74,7 +74,7 @@ def bundle(destination, extension_id, python, update_url, browser="chrome"):
             (folder / "zed-native").write_text(launcher)
         if platform == "linux":
             unit = f"""[Unit]
-Description=Extension Zed administrator limiter
+Description=Naqra administrator limiter
 After=local-fs.target
 [Service]
 Type=simple

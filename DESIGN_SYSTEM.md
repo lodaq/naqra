@@ -1,4 +1,10 @@
-# Zed
+# نَقْرَة · Naqra
+
+![Naqra logo](public/images/icon-128.png)
+
+Use **نَقْرَة** in Arabic and **Naqra** in English. The mark is a mint pointer with two click rays on a deep green tile. Use the packaged 16, 48, and 128 px PNGs at the matching icon sizes. Keep the pointer orientation in both languages. Use the green accent tokens for interactive states and keep status colors semantic.
+
+Arabic is the default interface language. Set the document language and direction together, use logical CSS properties, and isolate mixed-direction content such as URLs and keyboard shortcuts.
 
 Dark and light palettes live in `tokens.css`; the `dark` class selects dark mode. All extension UI uses `src/design-system/`. The implementation in `src/design-system/` defines the tokens and controls. Import `tokens.css` globally, `buttons.css` for action buttons, `base.css` for other controls, and the shared scrollbar stylesheet. Injected UI uses Shadow DOM and the same tokens via the emitted `theme.css` bundle.
 

@@ -41,6 +41,6 @@ const files = await collectFiles(dist)
 if (!files["manifest.json"]) throw new Error("Built package is missing manifest.json")
 
 await mkdir(artifacts, { recursive: true })
-const output = join(artifacts, `extension-zed-v${manifest.version}.zip`)
+const output = join(artifacts, `naqra-v${manifest.version}.zip`)
 await writeFile(output, zipSync(files, { level: 9 }))
 console.log(`Packaged ${Object.keys(files).length} files: ${relative(root, output)}`)

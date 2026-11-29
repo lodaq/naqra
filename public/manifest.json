@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Extension Zed",
+  "name": "__MSG_naqraName__",
   "default_locale": "ar",
   "description": "__MSG_description__",
   "version": "2.0.0",
@@ -11,7 +11,7 @@
   },
   "action": {
     "default_popup": "index.html",
-    "default_title": "Extension Zed",
+    "default_title": "__MSG_naqraName__",
     "default_icon": {
       "16": "images/icon-16.png",
       "48": "images/icon-48.png",

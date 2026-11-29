@@ -25,7 +25,7 @@
   --zed-icon-off: #6B7686;         /* icons of switched-off items */
 
   /* ── Accent (change only --zed-accent; tints derive) ── */
-  --zed-accent: #5CE1C6;
+  --zed-accent: #5CD6AA;
   --zed-on-accent: #0E1218;
   --zed-accent-tint: color-mix(in srgb, var(--zed-accent) 14%, transparent);
   --zed-accent-line: color-mix(in srgb, var(--zed-accent) 40%, transparent);
@@ -136,7 +136,7 @@ html:not(.dark), :host(:not(.dark)) {
   --zed-text-muted: #53657B;
   --zed-icon: #4A5E76;
   --zed-icon-off: #718196;
-  --zed-accent: #06695F;
+  --zed-accent: #12654F;
   --zed-on-accent: #FFFFFF;
   --zed-warn: #A63E13;
   --zed-on-warn: #FFFFFF;

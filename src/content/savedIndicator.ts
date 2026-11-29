@@ -18,7 +18,7 @@ export function installSavedIndicator() {
   label.setAttribute("role", "status")
   observeLanguage(language => {
     applyLanguage(host, language)
-    label.textContent = translate(language, "✓ Saved in Zed")
+    label.textContent = translate(language, "✓ Saved in Naqra")
   })
   shadow.append(style, label)
   let links: SavedLink[] = []

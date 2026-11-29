@@ -16,7 +16,7 @@ function startTestServer() {
   </style>
 </head>
 <body>
-  <h1>Test Page for Zed Extension</h1>
+  <h1>Test Page for Naqra</h1>
   <p id="sample-text">This is a sample paragraph to test styling and modifications.</p>
   <video id="test-video" width="320" height="240" controls>
     <source src="data:video/mp4;base64," type="video/mp4">

@@ -47,8 +47,8 @@ const LibraryItems = memo(function LibraryItems({ allItems, collections }: { all
   const [error, setError] = useState("")
   return <section className="zed-stack zed-root zed-saved" aria-label={t("Library items")}>
     <div className="zed-saved-heading"><h2 className="zed-title">{t("Library")}</h2><span className="zed-helper">{t(allItems.length === 1 ? "{0} item" : "{0} items", allItems.length)}</span></div>
-    <p className="zed-helper">{t("Save posts, videos and reels with the page’s Save to Zed button. Right-click selected text to save it here. Stored on this device.")}</p>
-    <SwitchRow label={t("Show Save to Zed buttons")} description={t("Show save/remove controls on posts, reels and videos.")} checked={buttonsEnabled} onChange={checked => {
+    <p className="zed-helper">{t("Save posts, videos and reels with the page’s Save to Naqra button. Right-click selected text to save it here. Stored on this device.")}</p>
+    <SwitchRow label={t("Show Save to Naqra buttons")} description={t("Show save/remove controls on posts, reels and videos.")} checked={buttonsEnabled} onChange={checked => {
       void setButtonsEnabled(checked).catch(error => setError(String(error)))
     }} />
     <div className="zed-collection-bar" role="group" aria-label={t("Collections")}>

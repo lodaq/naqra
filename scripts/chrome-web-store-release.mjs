@@ -69,7 +69,7 @@ if (compareVersions(manifest.version, publishedVersion) <= 0) {
   )
 }
 
-const archivePath = join(root, "artifacts", `extension-zed-v${manifest.version}.zip`)
+const archivePath = join(root, "artifacts", `naqra-v${manifest.version}.zip`)
 const archive = Bun.file(archivePath)
 if (!(await archive.exists())) {
   throw new Error(`Package not found: ${archivePath}. Run bun run package:store first.`)

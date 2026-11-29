@@ -1,4 +1,4 @@
-import { t } from "@/i18n/messages"
+import { localizeError, t } from "@/i18n/messages"
 import { Component, type ErrorInfo, type ReactNode } from "react"
 import { ExclamationTriangleIcon, ReloadIcon } from "@radix-ui/react-icons"
 import { Button } from "./ui/button"
@@ -49,11 +49,11 @@ export class ErrorBoundary extends Component<Props, State> {
             <h2 className="text-base font-semibold">{t("Something went wrong")}</h2>
           </div>
           <p className="text-xs text-muted-foreground">
-            {t("Extension Zed encountered an unexpected error while rendering the popup.")}
+            {t("Naqra encountered an unexpected error while rendering the popup.")}
           </p>
           {this.state.error?.message && (
             <div className="max-h-40 overflow-y-auto rounded-[var(--zed-radius-lg)] border border-border bg-muted/60 p-2.5 font-mono text-[length:var(--zed-fs-2xs)] text-destructive">
-              {this.state.error.message}
+              {localizeError(this.state.error.message)}
             </div>
           )}
         </div>

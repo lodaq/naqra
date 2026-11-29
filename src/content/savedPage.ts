@@ -24,9 +24,9 @@ function installSaveButtons() {
       applyLanguage(entry.host, getLanguage())
       if (entry.busy) continue
       const saved = entry.url !== null && items.some(item => item.kind === "link" && mediaUrl(item.url) === entry.url)
-      entry.button.setAttribute("aria-label", saved ? t("Remove from Zed") : t("Save to Zed"))
+      entry.button.setAttribute("aria-label", saved ? t("Remove from Naqra") : t("Save to Naqra"))
       entry.button.setAttribute("aria-pressed", String(saved))
-      entry.button.title = saved ? t("Remove from Zed") : entry.url ? t("Save {0} to Zed", entry.url) : t("Save this post to Zed")
+      entry.button.title = saved ? t("Remove from Naqra") : entry.url ? t("Save {0} to Naqra", entry.url) : t("Save this post to Naqra")
       entry.button.disabled = false
     }
   }
@@ -103,7 +103,7 @@ function installSaveButtons() {
         select:focus-visible { outline: 2px solid var(--zed-accent); }`
       const button = document.createElement("button")
       button.type = "button"; button.className = "zed-icon-button"; button.innerHTML = saveIcon
-      button.setAttribute("aria-live", "polite"); button.title = url ? t("Save {0} to Zed", url) : t("Save this post to Zed")
+      button.setAttribute("aria-live", "polite"); button.title = url ? t("Save {0} to Naqra", url) : t("Save this post to Naqra")
       const picker = document.createElement("label")
       const pickerLabel = document.createElement("span")
       pickerLabel.textContent = t("Saved in Library · Move to collection ")
@@ -149,7 +149,7 @@ function installSaveButtons() {
           }
           const resolvedUrl = findMediaTargets(document, location.href).get(target)
           if (!resolvedUrl) throw new Error("Post link unavailable. Open the post and try again.")
-          entry.url = resolvedUrl; button.title = t("Save {0} to Zed", resolvedUrl)
+          entry.url = resolvedUrl; button.title = t("Save {0} to Naqra", resolvedUrl)
           const saved = items.find(i => i.kind === "link" && mediaUrl(i.url) === resolvedUrl)
           const result = await chrome.runtime.sendMessage(saved ? { type: "saved:remove", id: saved.id } : { type: "saved:add", url: resolvedUrl })
           if (!result?.ok) throw new Error(result?.error || t("Save failed"))
@@ -160,7 +160,7 @@ function installSaveButtons() {
             select.replaceChildren(...["", ...readCollections(stored[COLLECTIONS_KEY])].map(name => {
               const option = document.createElement("option"); option.value = name; option.textContent = name || t("All items"); return option
             }))
-            status.textContent = select.options.length === 1 ? t("Create collections in Zed’s Library tab.") : ""
+            status.textContent = select.options.length === 1 ? t("Create collections in Naqra’s Library tab.") : ""
             picker.hidden = false
           }
           entry.busy = false; render()

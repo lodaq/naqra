@@ -291,13 +291,13 @@ class DownloaderTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 install("invalid-id", "chrome")
 
-    def test_installer_discovers_only_zed_ids_without_manual_configuration(self):
+    def test_installer_discovers_current_and_legacy_ids_without_manual_configuration(self):
         with tempfile.TemporaryDirectory() as root:
             profile = Path(root) / "Default"
             profile.mkdir()
             extension = Path(root) / "zed-dist"
             extension.mkdir()
-            (extension / "manifest.json").write_text(json.dumps({"name": "Extension Zed", "permissions": ["nativeMessaging"]}))
+            (extension / "manifest.json").write_text(json.dumps({"name": "__MSG_naqraName__", "permissions": ["nativeMessaging"]}))
             (profile / "Preferences").write_text(json.dumps({"extensions": {"settings": {
                 "a" * 32: {"path": str(extension)},
                 "b" * 32: {"manifest": {"name": "Other extension", "permissions": ["nativeMessaging"]}},

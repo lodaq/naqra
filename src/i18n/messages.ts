@@ -48,11 +48,14 @@ export function localizeError(error: unknown): string {
 
   const message = raw.replace(/^Error: /, "")
   const translated = t(message)
-  if (translated !== message) return translated
+  if (translated !== message) return /[A-Za-z]/.test(translated) ? t("Could not complete action") : translated
 
   for (const [pattern, template] of errorPatterns) {
     const match = pattern.exec(message)
-    if (match) return t(template, ...match.slice(1).map(part => t(part)))
+    if (match) {
+      const result = t(template, ...match.slice(1).map(part => t(part)))
+      return /[A-Za-z]/.test(result) ? t("Could not complete action") : result
+    }
   }
-  return raw
+  return t("Could not complete action")
 }

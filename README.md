@@ -1,4 +1,8 @@
-# Extension Zed
+# نَقْرَة · Naqra
+
+![Naqra logo](public/images/icon-128.png)
+
+[العربية](docs/README.ar.md) · [Brand and design system](DESIGN_SYSTEM.md)
 
 A Chrome/Brave Manifest V3 toolbox for screenshots, media controls, page tools, saved content, and extension management. Open it from the toolbar or **Alt+Z**.
 
@@ -25,7 +29,7 @@ Open `chrome://extensions` or `brave://extensions`, enable Developer mode, choos
 - **Extensions:** optional management access; list, enable/disable, reload, open settings, and uninstall other extensions. Browser policy restrictions are respected.
 - **Read later / Library:** save tabs and media links, collect selected text through the context menu, toggle in-page save buttons, organize saved items into collections, and open/copy/remove saved items. New saves appear in All items; the in-page picker lets you move them to a collection. Create collections in Library. Opening a link from Read later removes it after the new tab opens.
 - **Shortcuts/settings:** configurable keyboard shortcuts, shortcut hint modes (always, F shortcut, or off), remembered popup views/scroll, Arabic (default) or English under Settings → Language, theme, validated JSON preference export/merge-import, and reset.
-- **Website limits:** timed domain/subdomain blocks and daily foreground-usage limits, with no early-unblock control. Browser-only rules require Zed to remain enabled. Optional system protection requires the separate [system blocker](companion/README.md).
+- **Website limits:** timed domain/subdomain blocks and daily foreground-usage limits, with no early-unblock control. Browser-only rules require Naqra to remain enabled. Optional system protection requires the separate [system blocker](companion/README.md).
 
 ## Development
 
@@ -59,7 +63,7 @@ HTTP(S) site access supports automatic playback, quality, RTL, shortcuts, and sa
 bun run package:store
 ```
 
-This creates `artifacts/extension-zed-v<version>.zip` without uploading it. Keep package.json and public/manifest.json versions equal. Complete the initial store submission manually, including accurate feature/privacy disclosures, verified contact details, and store-sized screenshots.
+This creates `artifacts/naqra-v<version>.zip` without uploading it. Keep package.json and public/manifest.json versions equal. Complete the initial store submission manually, including accurate feature/privacy disclosures, verified contact details, and store-sized screenshots.
 
 For subsequent updates, `.github/workflows/chrome-web-store.yml` tests and packages changes on `main`. It submits a newer version only when CWS credentials are configured. Copy `.env.cws.example` to ignored `.env.local`, fill the five CWS values, then use:
 

@@ -157,7 +157,6 @@ input[type=range] { width: 100%; accent-color: var(--zed-accent); }
 
 .zed-settings-header { display:flex;align-items:center;gap:var(--zed-space-3);padding:var(--zed-space-3);background:var(--zed-surface);border:1px solid var(--zed-border);border-radius:var(--zed-radius-lg);flex-wrap:wrap; }
 .zed-settings-identity { flex:1;min-width:0; }
-.zed-brand { background:var(--zed-accent);color:var(--zed-bg); }
 .zed-backup-actions { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--zed-gap); }
 .zed-backup-actions button { min-width:0;white-space:normal; }
 .zed-saved-heading { display:flex;align-items:center;justify-content:space-between; }

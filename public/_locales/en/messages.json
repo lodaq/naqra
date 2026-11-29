@@ -2,6 +2,9 @@
   "description": {
     "message": "Personalize web pages and control media playback, scrolling, and YouTube layout."
   },
+  "naqraName": {
+    "message": "Naqra"
+  },
   "popupCommand": {
     "message": "Toggle the extension popup"
   }

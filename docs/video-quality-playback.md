@@ -1,6 +1,6 @@
 # Video Quality & Playback Speed — Supported Websites
 
-These two Extension Zed features work on the sites listed below. Support depends on each site's video player; players the extension cannot control keep their own quality/speed settings.
+These two Naqra features work on the sites listed below. Support depends on each site's video player; players the extension cannot control keep their own quality/speed settings.
 
 ## How the features work
 

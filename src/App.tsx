@@ -1,4 +1,5 @@
 import { t } from "@/i18n/messages"
+import { useLanguage } from "@/i18n/useLanguage"
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react"
 import { DEFAULT_PASSWORD_OPTIONS } from "@/lib/passwordGenerator"
 import { QUALITY_OPTIONS } from "@/lib/videoQuality"
@@ -105,6 +106,7 @@ function DownloaderBridge({ detail, feature, showTile, onOpen }: { detail: strin
 const VideoDownloaderView = () => <VideoDownloader state={useDownloader()} />
 
 export default function App() {
+  const language = useLanguage()
   const [dark] = useStoredValue("darkTheme", true)
   useLayoutEffect(() => { document.documentElement.classList.toggle("dark", dark) }, [dark])
   const tabbar = useRef<HTMLDivElement>(null)
@@ -221,7 +223,7 @@ export default function App() {
   const selectedFeature = tab === "Misc" && isFeatureId(detail) && detail !== "saveTab" && installedSet.has(detail) ? AVAILABLE_FEATURES.find((f) => f.id === detail) : undefined
   const selected = selectedStore ?? selectedFeature
   const pageTitle = settings ? t("Settings") : (selected ? t(selected.title) : undefined) ?? t(TAB_LABELS[tab])
-  useEffect(() => { document.title = `${pageTitle} · Extension Zed` }, [pageTitle])
+  useEffect(() => { document.title = `${pageTitle} · ${t("Naqra")}` }, [language, pageTitle])
 
   const installedTools = AVAILABLE_FEATURES.filter((feature) => installedSet.has(feature.id) && feature.id !== "downloader")
   const downloaderFeature = downloaderInstalled ? AVAILABLE_FEATURES.find((feature) => feature.id === "downloader") : undefined
@@ -252,7 +254,7 @@ export default function App() {
           </div></Card>
         ) : (
           <>
-            {restricted && <Notice title={t("Zed can’t run on this page")}>{t("Browser pages like this one block extensions. Open a regular website to use the page tools.")}</Notice>}
+            {restricted && <Notice title={t("Naqra can’t run on this page")}>{t("Browser pages like this one block extensions. Open a regular website to use the page tools.")}</Notice>}
             <div className="zed-tiles">
               {installedTools.map((feature) => {
                 const disabled = restricted && !UNRESTRICTED_FEATURES.has(feature.id)

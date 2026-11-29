@@ -38,7 +38,7 @@ it("replies to runtime messages, reports failure badge, and clears badge on succ
   const successReply = vi.fn()
   message({ event: "hideMainScrollBar" }, { id: "zed" }, successReply)
   await vi.waitFor(() => expect(badge).toHaveBeenLastCalledWith({ tabId: 7, text: "" }))
-  expect(title).toHaveBeenLastCalledWith({ tabId: 7, title: "Extension Zed" })
+  expect(title).toHaveBeenLastCalledWith({ tabId: 7, title: "نَقْرَة" })
   expect(successReply).toHaveBeenCalledWith({ ok: true, saved: false, tabId: 7 })
 })
 
@@ -88,9 +88,9 @@ it("backfills shortcut listeners on worker load, install and startup without a p
     },
   })
   await import("./background")
-  expect(chrome.contextMenus.create).toHaveBeenCalledWith({ id: "zed-save-text", title: "احفظ النص في Zed", contexts: ["selection"] })
+  expect(chrome.contextMenus.create).toHaveBeenCalledWith({ id: "zed-save-text", title: "احفظ النص في نَقْرَة", contexts: ["selection"] })
   change({ interfaceLanguage: { newValue: "en" } }, "local")
-  await vi.waitFor(() => expect(chrome.contextMenus.create).toHaveBeenCalledWith({ id: "zed-save-text", title: "Save text to Zed", contexts: ["selection"] }))
+  await vi.waitFor(() => expect(chrome.contextMenus.create).toHaveBeenCalledWith({ id: "zed-save-text", title: "Save text to Naqra", contexts: ["selection"] }))
   await vi.waitFor(() => expect(inject).toHaveBeenCalledTimes(2))
   inject.mockRejectedValueOnce(new Error("Protected page"))
   events.install()

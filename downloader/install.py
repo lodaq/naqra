@@ -49,7 +49,7 @@ def discover_ids(browser):
                         manifest = json.loads((extension_path / "manifest.json").read_text())
                     except (OSError, ValueError):
                         pass
-                if isinstance(manifest, dict) and manifest.get("name") == "Extension Zed" and isinstance(manifest.get("permissions"), list) and "nativeMessaging" in manifest["permissions"]:
+                if isinstance(manifest, dict) and manifest.get("name") in ("Extension Zed", "Naqra", "نَقْرَة", "__MSG_naqraName__") and isinstance(manifest.get("permissions"), list) and "nativeMessaging" in manifest["permissions"]:
                     ids.add(extension_id)
     return sorted(ids)
 
@@ -95,14 +95,14 @@ def install(extension_id, browser, extension_ids=None):
         directory = browser_root(browser) / "NativeMessagingHosts"
         directory.mkdir(parents=True, exist_ok=True)
         manifest = directory / (HOST + ".json")
-    manifest.write_text(json.dumps({"name": HOST, "description": "Zed video downloader", "path": str(launcher),
+    manifest.write_text(json.dumps({"name": HOST, "description": "Naqra video downloader", "path": str(launcher),
                                    "type": "stdio", "allowed_origins": [f"chrome-extension://{value}/" for value in ids]}, indent=2))
     if os.name == "nt":
         import winreg
         vendor = "Google\\Chrome" if browser == "chrome" else "BraveSoftware\\Brave-Browser"
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, "Software\\" + vendor + "\\NativeMessagingHosts\\" + HOST) as key:
             winreg.SetValueEx(key, "", 0, winreg.REG_SZ, str(manifest))
-    print(f"Installed {manifest}. Open Video downloader in Zed; it connects automatically.")
+    print(f"Installed {manifest}. Open Video downloader in Naqra; it connects automatically.")
 
 
 def setup(extension_id=None, browser=None):
@@ -111,7 +111,7 @@ def setup(extension_id=None, browser=None):
         return
     targets = [(name, discover_ids(name)) for name in ([browser] if browser else ["chrome", "brave"])]
     if not any(ids for _, ids in targets):
-        raise ValueError("Zed was not found in Chrome or Brave. Install/load the extension first, then run this installer again. A custom profile can use the optional extension_id and --browser arguments.")
+        raise ValueError("Naqra was not found in Chrome or Brave. Install/load the extension first, then run this installer again. A custom profile can use the optional extension_id and --browser arguments.")
     for name, ids in targets:
         if ids:
             install(ids[0], name, ids)
@@ -119,7 +119,7 @@ def setup(extension_id=None, browser=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("extension_id", nargs="?", help="Optional; detect installed Zed automatically when omitted")
+    parser.add_argument("extension_id", nargs="?", help="Optional; detect installed Naqra automatically when omitted")
     parser.add_argument("--browser", choices=["chrome", "brave"])
     args = parser.parse_args()
     setup(args.extension_id, args.browser)

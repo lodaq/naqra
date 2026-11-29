@@ -140,7 +140,7 @@ it.each([false, true])("mounts icon-only LinkedIn controls (saved: %s) and remov
   expect(button.innerHTML).toContain('<svg')
   expect(button.innerHTML).toContain('aria-hidden="true"')
   expect(button.textContent).toBe("")
-  expect(button.setAttribute).toHaveBeenCalledWith("aria-label", saved ? "أزل من Zed" : "احفظ في Zed")
+  expect(button.setAttribute).toHaveBeenCalledWith("aria-label", saved ? "أزل من نَقْرَة" : "احفظ في نَقْرَة")
   expect(button.setAttribute).toHaveBeenCalledWith("aria-pressed", String(saved))
   const icon = button.innerHTML
   await buttonCallbacks.click({ preventDefault: vi.fn(), stopPropagation: vi.fn() })

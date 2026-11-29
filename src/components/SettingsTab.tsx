@@ -1,4 +1,4 @@
-import { t } from "@/i18n/messages"
+import { localizeError, t } from "@/i18n/messages"
 import { isLanguage, LANGUAGE_KEY } from "@/i18n/language"
 import { useLanguage } from "@/i18n/useLanguage"
 import { Dialog, SwitchRow } from "@/design-system/components"
@@ -16,7 +16,7 @@ function downloadSettings(backup: Awaited<ReturnType<typeof exportSettings>>) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }))
   const link = document.createElement("a")
   link.href = url
-  link.download = `extension-zed-settings-${new Date().toISOString().slice(0, 10)}.json`
+  link.download = `naqra-settings-${new Date().toISOString().slice(0, 10)}.json`
   link.click()
   URL.revokeObjectURL(url)
 }
@@ -47,22 +47,22 @@ export default function SettingsTab() {
 
   const appAction = async (action: () => Promise<void>) => {
     try { await action() }
-    catch (error) { toast({ title: t("Could not complete action"), description: String(error), variant: "destructive" }) }
+    catch (error) { toast({ title: t("Could not complete action"), description: localizeError(error), variant: "destructive" }) }
   }
 
   const toggle = (enabled: boolean) => {
     document.documentElement.classList.toggle("dark", enabled)
-    void setDark(enabled).catch((error) => toast({ title: t("Theme could not be saved"), description: String(error), variant: "destructive" }))
+    void setDark(enabled).catch((error) => toast({ title: t("Theme could not be saved"), description: localizeError(error), variant: "destructive" }))
   }
 
   const transfer = async (action: () => Promise<void>, success: string, description: string, failure: string, fallback?: string) => {
     setBusy(true)
     try { await action(); toast({ title: success, description }) }
-    catch (error) { toast({ title: failure, description: fallback ? (error instanceof Error ? error.message : fallback) : String(error), variant: "destructive" }) }
+    catch (error) { toast({ title: failure, description: fallback ? t(fallback) : localizeError(error), variant: "destructive" }) }
     finally { setBusy(false) }
   }
 
-  const onExport = () => transfer(async () => downloadSettings(await exportSettings()), t("Settings exported"), t("Your Zed settings were downloaded."), t("Export failed"))
+  const onExport = () => transfer(async () => downloadSettings(await exportSettings()), t("Settings exported"), t("Your Naqra settings were downloaded."), t("Export failed"))
 
   const onImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -87,11 +87,11 @@ export default function SettingsTab() {
 
   return (
     <section className={cn(popupPanel, popupSectionInner)}>
-      <div className="zed-settings-header"><span className="zed-avatar zed-brand">Z</span><div className="zed-settings-identity"><h2 className={popupSectionTitle}>Extension Zed</h2><p className="zed-helper">v{chrome.runtime.getManifest().version}</p></div>
+      <div className="zed-settings-header"><img className="zed-avatar" src={chrome.runtime.getURL("images/icon-48.png")} width={48} height={48} alt="" /><div className="zed-settings-identity"><h2 className={popupSectionTitle}>{t("Naqra")}</h2><p className="zed-helper">v{chrome.runtime.getManifest().version}</p></div>
         <div className="zed-actions">
           <Button type="button" variant="outline" onClick={() => void appAction(() => reloadExtension(currentExtensionId()))}><Icon name="reload" size={16} />{t("Refresh")}</Button>
           <Button type="button" variant="outline" onClick={() => void appAction(() => openTab(`chrome://extensions/?id=${currentExtensionId()}`))}><Icon name="settings" size={16} />{t("Settings")}</Button>
-          <Button type="button" variant="outline" size="icon" aria-label={t("Open Extension Zed errors")} title={t("Errors")}
+          <Button type="button" variant="outline" size="icon" aria-label={t("Open Naqra errors")} title={t("Errors")}
             onClick={() => void appAction(() => openTab(`brave://extensions/?errors=${currentExtensionId()}`))}><Icon name="error" size={16} /></Button>
         </div>
       </div>
@@ -117,7 +117,7 @@ export default function SettingsTab() {
       </div>
       <input ref={fileInputRef} type="file" accept="application/json,.json" className="hidden" onChange={(event) => void onImport(event)} />
       <section aria-labelledby="zed-about-heading" className="flex flex-col gap-2 border-t border-border pt-3">
-        <h2 id="zed-about-heading" className={popupSectionTitle}>{t("About Extension Zed")}</h2>
+        <h2 id="zed-about-heading" className={popupSectionTitle}>{t("About Naqra")}</h2>
         <p className="text-xs leading-relaxed text-muted-foreground">
           {t("A local browser toolbox for screenshots, video speed and quality, volume boost, YouTube layout, password generation, page inspection and editing, scrollbars, Arabic text, and extension management. Your settings and captures stay on your device.")}
         </p>
@@ -134,7 +134,7 @@ export default function SettingsTab() {
         {showPrivacy && (
           <div className="mt-2 space-y-1.5 rounded-[var(--zed-radius-lg)] bg-muted/40 p-2.5 text-xs text-muted-foreground leading-relaxed">
             <p className="font-semibold text-foreground">{t("Local & Private by Design")}</p>
-            <p>{t("Extension Zed executes exclusively in your browser. No telemetry, browsing history, or personal data is collected or sent to external servers.")}</p>
+            <p>{t("Naqra executes exclusively in your browser. No telemetry, browsing history, or personal data is collected or sent to external servers.")}</p>
             <ul className="list-disc ps-3.5 space-y-1 pt-1">
               {PRIVACY_ITEMS.map(([name, desc]) => <li key={name}><strong className="text-foreground">{t(name)}</strong> {t(desc)}</li>)}
             </ul>

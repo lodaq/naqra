@@ -49,7 +49,7 @@ async function showResult(result: PageActionResult) {
   }
   await Promise.all([
     chrome.action.setBadgeText({ tabId: result.tabId, text: result.ok ? "" : "!" }),
-    chrome.action.setTitle({ tabId: result.tabId, title: result.ok ? "Extension Zed" : localizeError(result.error ?? "Page action failed") }),
+    chrome.action.setTitle({ tabId: result.tabId, title: result.ok ? t("Naqra") : localizeError(result.error ?? "Page action failed") }),
   ])
 }
 
@@ -171,8 +171,8 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
 
 function installSaveMenu() {
   return new Promise<void>(resolve => chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: "zed-save-text", title: t("Save text to Zed"), contexts: ["selection"] })
-    chrome.contextMenus.create({ id: "zed-save-link", title: t("Save link to Zed"), contexts: ["link"], targetUrlPatterns: ["https://*.linkedin.com/*", "https://*.facebook.com/*", "https://*.instagram.com/*", "https://*.youtube.com/*", "https://youtu.be/*"] })
+    chrome.contextMenus.create({ id: "zed-save-text", title: t("Save text to Naqra"), contexts: ["selection"] })
+    chrome.contextMenus.create({ id: "zed-save-link", title: t("Save link to Naqra"), contexts: ["link"], targetUrlPatterns: ["https://*.linkedin.com/*", "https://*.facebook.com/*", "https://*.instagram.com/*", "https://*.youtube.com/*", "https://youtu.be/*"] })
     resolve()
   }))
 }
